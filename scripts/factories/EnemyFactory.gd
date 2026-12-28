@@ -19,5 +19,4 @@ static func create_enemy(enemy_type: String) -> EnemyCharacter:
 	var enemy: EnemyCharacter = TYPES[enemy_type].new()
 	if enemy_type == "mini_splitter":
 		enemy.is_mini_split = true
-		enemy.apply_mini_split_stats()
 	return enemy

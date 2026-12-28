@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/EnemyData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://art/enemies/enemy_melee.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "近战小兵"
+texture = ExtResource("2_sprite")
+body_size = 16.0
+max_health = 100
+speed = 55.0
+damage = 12
+experience = 30
+detection_range = 400.0
+lose_distance = 400.0
+scan_interval = 0.5
+attack_range = 90.0
+cooldown = 1.8
+pose = 1
+lock_time = 0.2
+release_time = 0.45
+recovery_time = 0.3
+sector_degrees = 100.8

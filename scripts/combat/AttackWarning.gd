@@ -15,19 +15,19 @@ func _ready() -> void:
 	z_index = -2
 	hide()
 
-func sample(enemy: SoldierEnemy) -> void:
-	visible = enemy.attack_time < enemy.release_time
+func sample(enemy: EnemyCharacter) -> void:
+	visible = enemy.attack.elapsed < enemy.attack.release_time
 	if not visible:
 		return
-	bow = enemy.uses_bow
-	progress = enemy.attack_time / enemy.release_time
-	locked = enemy.attack_time >= enemy.lock_time
+	bow = enemy.data.pose == EnemyData.Pose.BOW
+	progress = enemy.attack.elapsed / enemy.attack.release_time
+	locked = enemy.attack.elapsed >= enemy.attack.lock_time
 	if bow:
-		var distance := enemy.clear_distance(enemy.aim, enemy.attack_range * 2)
-		points = PackedVector2Array([enemy.aim * minf(distance, 32), enemy.aim * distance])
+		var distance := EnemyMovement.clear_distance(enemy, enemy.attack.aim, enemy.attack_range * 2)
+		points = PackedVector2Array([enemy.attack.aim * minf(distance, 32), enemy.attack.aim * distance])
 	else:
-		points = enemy.strike_sector()
-		tint = enemy.blade_tint
+		points = MeleeStrike.sector(enemy)
+		tint = enemy.visual.blade_tint
 	queue_redraw()
 
 func _draw() -> void:

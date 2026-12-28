@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/EnemyData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://art/enemies/enemy_healer.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "治疗者"
+texture = ExtResource("2_sprite")
+body_size = 14.0
+max_health = 80
+speed = 70.0
+damage = 5
+experience = 50
+detection_range = 350.0
+lose_distance = 350.0
+scan_interval = 0.5
+attack_range = 300.0
+cooldown = 4.0

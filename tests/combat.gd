@@ -1,7 +1,7 @@
 extends "res://tests/CombatArena.gd"
 
-func _make_enemy(id: String, offset: Vector2) -> SoldierEnemy:
-	var enemy := EnemyFactory.create_enemy(id) as SoldierEnemy
+func _make_enemy(id: String, offset: Vector2) -> EnemyCharacter:
+	var enemy := EnemyFactory.create_enemy(id)
 	enemy.position = CENTER + offset
 	enemy.collision_layer = 4
 	enemy.collision_mask = 3
@@ -29,13 +29,13 @@ func _slash() -> void:
 	var hp := player.health
 	check(enemy.perform_attack(player.global_position, player), "soldier begins slash")
 	await _step(20, "windup")
-	check(enemy.warning.visible and enemy.warning.locked and player.health == hp, "locked warning precedes damage")
-	check(enemy.warning.points == enemy.strike_sector(), "warning uses the contact polygon")
+	check(enemy.visual.warning.visible and enemy.visual.warning.locked and player.health == hp, "locked warning precedes damage")
+	check(enemy.visual.warning.points == MeleeStrike.sector(enemy), "warning uses the contact polygon")
 	await _step(10, "slash")
 	check(player.health == hp - 12, "sword hits once at contact")
 	check(effects.get_children().all(func(child): return not child is Area2D), "no melee projectile")
 	await _step(19)
-	check(player.health == hp - 12 and not enemy.pose.visible and not enemy.attack_ready, "recovery leaves cooldown in force")
+	check(player.health == hp - 12 and not enemy.visual.pose.visible and not enemy.attack_ready, "recovery leaves cooldown in force")
 	enemy.attack_ready = true
 	enemy.perform_attack(player.global_position, player)
 	await _step(13)
@@ -57,10 +57,10 @@ func _archery() -> void:
 	var hp := player.health
 	enemy.perform_attack(player.global_position, player)
 	await _step(10, "aim")
-	check(not enemy.warning.locked and not _projectile(&"arrow"), "archer tracks before release")
+	check(not enemy.visual.warning.locked and not _projectile(&"arrow"), "archer tracks before release")
 	await _step(13, "draw")
-	var locked := enemy.aim
-	check(enemy.warning.locked and not _projectile(&"arrow"), "archer locks before release")
+	var locked := enemy.attack.aim
+	check(enemy.visual.warning.locked and not _projectile(&"arrow"), "archer locks before release")
 	for i in range(20):
 		player.position.y += player.current_speed / 60.0
 		player.update_walk_animation(1.0 / 60, Vector2.DOWN)
@@ -114,20 +114,20 @@ func _interruptions() -> void:
 	enemy.perform_attack(player.global_position, player)
 	await _step(12)
 	paused = true
-	var time := enemy.attack_time
+	var time := enemy.attack.elapsed
 	await _step(36)
-	check(enemy.attack_time == time and not _projectile(&"arrow"), "pause freezes windup")
+	check(enemy.attack.elapsed == time and not _projectile(&"arrow"), "pause freezes windup")
 	paused = false
 	enemy.buff_system.apply_buff(BuffSystem.BuffType.STUN, 2, 1, player)
 	await _step(38)
-	check(enemy.attack_time < 0 and not enemy.warning.visible and not _projectile(&"arrow"), "stun cancels shot")
+	check(not enemy.attack.active and not enemy.visual.warning.visible and not _projectile(&"arrow"), "stun cancels shot")
 	enemy.buff_system.clear_all_buffs()
 	enemy.attack_ready = true
 	enemy.perform_attack(player.global_position, player)
 	await _step(25)
 	enemy.begin_encounter_return()
 	await _step(15)
-	check(not enemy.pose.visible and not _projectile(&"arrow"), "leash cancels shot")
+	check(not enemy.visual.pose.visible and not _projectile(&"arrow"), "leash cancels shot")
 	enemy.queue_free()
 	var soldier := _make_enemy("melee_soldier", Vector2(-65, 0))
 	await _step(4)
@@ -136,7 +136,7 @@ func _interruptions() -> void:
 	await _step(17)
 	soldier.die()
 	await _step(16)
-	check(player.health == hp and not soldier.warning.visible, "death cancels the slash")
+	check(player.health == hp and not soldier.visual.warning.visible, "death cancels the slash")
 
 func _hit_and_cover() -> void:
 	player.position = CENTER
@@ -171,7 +171,7 @@ func _hit_and_cover() -> void:
 	await _step(4)
 	blocked.perform_attack(player.global_position, player)
 	await _step(25)
-	check(blocked.warning.points[-1].length() < 110, "line ends at the wall")
+	check(blocked.visual.warning.points[-1].length() < 110, "line ends at the wall")
 	await _step(32)
 	check(player.health == hp and not _projectile(&"arrow"), "arrow is stopped by cover")
 	blocked.queue_free()
@@ -189,4 +189,4 @@ func _playtest_scene() -> void:
 	var camp: EncounterPoint = scene.get_node("WorldManager/WorldMap/Encounters/crossroads")
 	check(camp.enemies.size() == 5, "playtest activates real crossroads encounter")
 	await _step(42, "crossroads")
-	check(camp.enemies.values().any(func(e): return e is RangedEnemy and e.attack_time >= 0), "archer AI begins draw within shooting range")
+	check(camp.enemies.values().any(func(e): return e is RangedEnemy and e.attack.active), "archer AI begins draw within shooting range")

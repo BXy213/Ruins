@@ -157,7 +157,7 @@ func _specialists() -> void:
 	var hp := player.health
 	elite.perform_attack(player.position, player)
 	await _step(36, "heavy")
-	check(hp == player.health and elite.warning.locked and elite.warning.points == elite.strike_sector(), "heavy slash windup")
+	check(hp == player.health and elite.visual.warning.locked and elite.visual.warning.points == MeleeStrike.sector(elite), "heavy slash windup")
 	await _step(11, "cleave")
 	check(hp - player.health == 20 and not _projectile(&"slash"), "heavy melee contact")
 	await _step(25)
@@ -166,7 +166,7 @@ func _specialists() -> void:
 	bomber.current_target = player
 	hp = player.health
 	await _step(27, "fuse")
-	check(bomber.fuse != null and player.health == hp, "fuse before contact")
+	check(bomber.visual.field != null and player.health == hp, "fuse before contact")
 	await _walk(Vector2.LEFT, 20)
 	check(not is_instance_valid(bomber) and hp == player.health, "walk out of explosion")
 	await _step(23)
@@ -195,9 +195,9 @@ func _boss() -> void:
 	var at := player.position
 	hp = player.health
 	await _step(18, "boss")
-	check(boss.second_phase and boss.warning and boss.warning.global_position == at, "half health locks location")
+	check(boss.second_phase and boss.visual.field and boss.visual.field.global_position == at, "half health locks location")
 	await _walk(Vector2.LEFT, 27)
-	check(boss.warning.global_position == at, "warning stays at locked location")
+	check(boss.visual.field.global_position == at, "warning stays at locked location")
 	await _walk(Vector2.LEFT, 11)
 	await _step(6, "blast")
 	check(hp == player.health and _count("boss_blast") == 1, "walk out of boss blast")
@@ -213,11 +213,11 @@ func _interruptions() -> void:
 	await _step(8)
 	bomber.position.x -= 15
 	await _step(2)
-	check(bomber.fuse.global_position == bomber.global_position, "fuse follows displaced bomber")
-	var saved := bomber.fuse_time
+	check(bomber.visual.field.global_position == bomber.global_position, "fuse follows displaced bomber")
+	var saved := bomber.attack.elapsed
 	paused = true
 	await _step(48)
-	check(bomber.fuse_time == saved and bomber.fuse.age == saved, "pause freezes fuse")
+	check(bomber.attack.elapsed == saved and bomber.visual.field.age == saved, "pause freezes fuse")
 	paused = false
 	bomber.set_stunned(true)
 	await _step(45)
@@ -238,7 +238,7 @@ func _interruptions() -> void:
 	await _step(35)
 	boss.attack_ready = true
 	await _step(5)
-	check(boss.warning != null, "next blast begins")
+	check(boss.visual.field != null, "next blast begins")
 	boss.begin_encounter_return()
 	hp = player.health
 	await _step(57)
@@ -266,12 +266,12 @@ func _stop_threats() -> void:
 	await _step(14)
 	boss.set_stunned(true)
 	await _step(59)
-	check(player.health == player.max_health and not boss.warning and _count("boss_blast") == 0, "stun interrupts blast")
+	check(player.health == player.max_health and not boss.visual.field and _count("boss_blast") == 0, "stun interrupts blast")
 	boss.set_stunned(false)
 	boss.attack_ready = true
 	boss.next_blast = true
 	await _step(14)
-	check(boss.warning != null, "boss can start a new blast")
+	check(boss.visual.field != null, "boss can start a new blast")
 	boss.die()
 	await _step(54)
 	check(player.health == player.max_health and _count("boss_warning") == 0, "death cancels blast")

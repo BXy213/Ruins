@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/EnemyData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://art/enemies/enemy_mini_splitter.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "小分裂体"
+texture = ExtResource("2_sprite")
+body_size = 10.0
+max_health = 30
+speed = 110.0
+damage = 8
+experience = 10
+detection_range = 400.0
+lose_distance = 600.0
+scan_interval = 0.5
+attack_range = 120.0
+cooldown = 1.2
+hop_height = 6.0
+projectile_style = &"slime_mini"
+projectile_speed = 300.0

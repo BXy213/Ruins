@@ -1,222 +1,26 @@
-﻿extends "res://scripts/EnemyCharacter.gd"
-class_name SplitterEnemy
+﻿class_name SplitterEnemy
+extends EnemyCharacter
 
-const SPLITTER_TEXTURE = preload("res://art/enemies/enemy_splitter.png")
-const MINI_SPLITTER_TEXTURE = preload("res://art/enemies/enemy_mini_splitter.png")
+const NORMAL = preload("res://resources/enemies/splitter.tres")
+const MINI = preload("res://resources/enemies/mini_splitter.tres")
+@export var split_count := 3
+@export var is_mini_split := false:
+	set(value):
+		is_mini_split = value
+		data = MINI if value else NORMAL
 
-# 🔀 分裂体 - 死亡时分裂成小型敌人（参考DOTA育母蜘蛛/LOL玛尔扎哈虫子）
+func _init() -> void:
+	super._init(NORMAL)
 
-## ========== 分裂体特有属性 ==========
-
-# 分裂相关
-@export var split_count: int = 3  # 分裂数量
-@export var is_mini_split: bool = false  # 是否为分裂出来的小型体
-var hop_time := 0.0  # 小型体属性倍率
-
-# AI相关
-var current_target: Node = null
-var detection_range: float = 400.0
-var lose_target_distance: float = 600.0
-
-## ========== 静态创建方法 ==========
-
-func _init():
-	super._init()
-	
-	# 设置分裂体属性
-	if is_mini_split:
-		# 小型分裂体
-		character_name = "小分裂体"
-		max_health = 30
-		base_speed = 100.0
-		base_attack_damage = 8
-		attack_range = 120.0
-		attack_cooldown = 1.2
-		experience_reward = 10
-	else:
-		# 普通分裂体
-		character_name = "分裂体"
-		max_health = 100
-		base_speed = 50.0
-		base_attack_damage = 18
-		attack_range = 150.0
-		attack_cooldown = 2.0
-		experience_reward = 45
-	
-	# ✅ 修复：初始血量应等于最大血量（统一设置）
-	health = max_health
-	
-	# 更新当前属性
-	current_speed = base_speed
-	current_attack_damage = base_attack_damage
-
-func apply_mini_split_stats() -> void:
-	"""应用小型分裂体属性。is_mini_split 在 _init() 后设置时也可复用。"""
-	character_name = "小分裂体"
-	max_health = 30
-	health = 30
-	base_speed = 110.0
-	base_attack_damage = 8
-	attack_range = 120.0
-	attack_cooldown = 1.2
-	experience_reward = 10
-	current_speed = base_speed
-	current_attack_damage = base_attack_damage
-	current_defense = 0
-
-func _ready():
-	super._ready()
-	
-	var type_name = "小分裂体" if is_mini_split else "分裂体"
-	print("🔀 ", type_name, " _ready() 被调用")
-	print("  - 位置: ", global_position)
-	print("  - 生命值: ", health, "/", max_health)
-	print("  - is_dead: ", is_dead)
-	print("  - visible: ", visible)
-	
-	# 确保节点已创建
-	var existing_sprite = get_node_or_null("Sprite2D")
-	if existing_sprite == null:
-		setup_enemy_nodes()
-	else:
-		print("  - Sprite2D已存在")
-	
-	# 定期查找目标
-	var target_timer = Timer.new()
-	target_timer.wait_time = 0.5
-	target_timer.timeout.connect(_find_target)
-	target_timer.autostart = true
-	add_child(target_timer)
-	
-	print("🔀 ", type_name, " _ready() 完成")
-
-func setup_enemy_nodes() -> void:
-	"""创建分裂体节点"""
-	print("🔨 分裂体正在创建节点...")
-	
-	# 创建Sprite2D节点
-	var splitter_sprite = Sprite2D.new()
-	splitter_sprite.name = "Sprite2D"
-	
-	if is_mini_split:
-		splitter_sprite.texture = MINI_SPLITTER_TEXTURE
-	else:
-		splitter_sprite.texture = SPLITTER_TEXTURE
-	splitter_sprite.modulate = Color.WHITE
-	splitter_sprite.scale = Vector2.ONE
-	
-	add_child(splitter_sprite)
-	sprite = splitter_sprite
-	print("  ✓ Sprite2D已创建")
-	
-	# 创建CollisionShape2D节点
-	var collision_shape = CollisionShape2D.new()
-	collision_shape.name = "CollisionShape2D"
-	var shape = RectangleShape2D.new()
-	
-	if is_mini_split:
-		shape.size = Vector2(10, 10)
-	else:
-		shape.size = Vector2(16, 16)
-	
-	collision_shape.shape = shape
-	add_child(collision_shape)
-	
-	# 创建血条
-	create_health_bar()
-	print("  ✓ 血条已创建")
-	
-	print("🔀 分裂体节点创建完成")
-
-func setup_visuals() -> void:
-	"""设置分裂体视觉效果"""
-	# ✅ 修复：确保贴图颜色正确设置（即使Sprite2D预先存在）
-	var splitter_sprite = get_node_or_null("Sprite2D")
-	if splitter_sprite:
-		if is_mini_split:
-			splitter_sprite.texture = MINI_SPLITTER_TEXTURE
-			print("  ✓ 小分裂体贴图已设置, visible: ", splitter_sprite.visible, ", scale: ", splitter_sprite.scale)
-		else:
-			splitter_sprite.texture = SPLITTER_TEXTURE
-			print("  ✓ 分裂体贴图已设置, visible: ", splitter_sprite.visible, ", scale: ", splitter_sprite.scale)
-		splitter_sprite.modulate = Color.WHITE
-		splitter_sprite.scale = Vector2.ONE
-		sprite = splitter_sprite
-	else:
-		var type_name = "小分裂体" if is_mini_split else "分裂体"
-		print("  ⚠️ ", type_name, "setup_visuals()时Sprite2D不存在！")
-
-func _physics_process(delta: float) -> void:
-	super._physics_process(delta)
-	if is_mini_split and sprite:
-		hop_time += delta * 10
-		sprite.offset.y = -absf(sin(hop_time)) * 6.0 if velocity.length() > 0 else 0.0
-	
-	if not can_process_enemy_ai() or not current_target:
-		velocity = Vector2.ZERO
+func on_death() -> void:
+	visual.field_effect(&"split", 32 if is_mini_split else 70, 0.4)
+	if is_mini_split or not is_instance_valid(encounter_owner):
 		return
-	
-	velocity = Vector2.ZERO
-	var distance_to_target = get_distance_to(current_target)
-	
-	if distance_to_target <= attack_range:
-		# 在攻击范围内
-		execute_attack_behavior()
-	else:
-		# 追击
-		execute_chase_behavior()
-
-## ========== 分裂体AI行为 ==========
-
-func _find_target():
-	if not can_process_enemy_ai():
-		current_target = null
-		return
-	"""寻找玩家目标"""
-	if is_dead:
-		return
-	
-	var player = get_tree().get_first_node_in_group(Constants.GROUP_PLAYERS)
-	if player:
-		var distance = global_position.distance_to(player.global_position)
-		if distance <= detection_range:
-			current_target = player
-		elif distance > lose_target_distance:
-			current_target = null
-
-## ========== 分裂逻辑 ==========
-
-func die() -> void:
-	if is_dead:
-		return
-	# Reserve children before emitting character_died so the camp stays active.
-	FieldArt.play(self, global_position, &"split", 32 if is_mini_split else 70, 0.4)
-	if not is_mini_split and is_instance_valid(encounter_owner):
-		var types: Array[String] = []
-		for index in range(split_count):
-			types.append("mini_splitter")
-		encounter_owner.request_reinforcements(self, types, "split")
-	super.die()
-
-func execute_attack_behavior() -> void:
-	"""执行攻击行为"""
-	if current_target and can_attack():
-		perform_attack(current_target.global_position, current_target)
-
-func execute_chase_behavior() -> void:
-	"""执行追击行为"""
-	if current_target:
-		# 使用智能寻路
-		navigate_to_target(current_target.global_position)
-		move_and_slide()
-
-func set_projectile_appearance(projectile: Node) -> void:
-	projectile.visual_id = &"slime_mini" if is_mini_split else &"slime"
-	projectile.speed = 300
+	# Reserve children before the parent is removed from its encounter.
+	var types: Array[String] = []
+	for index in range(split_count):
+		types.append("mini_splitter")
+	encounter_owner.request_reinforcements(self, types, "split")
 
 func get_ai_description() -> String:
-	"""获取AI描述"""
-	if is_mini_split:
-		return "小分裂体AI - 快速追击"
-	else:
-		return "分裂体AI - 死亡时分裂成小型体"
+	return "小分裂体AI - 快速追击" if is_mini_split else "分裂体AI - 死亡时分裂成小型体"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/EnemyData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://art/enemies/enemy_bomber.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "自爆兵"
+texture = ExtResource("2_sprite")
+body_size = 14.0
+max_health = 60
+speed = 55.0
+damage = 15
+experience = 40
+detection_range = 400.0
+lose_distance = 0.0
+scan_interval = 0.3
+attack_range = 80.0
+cooldown = 0.0
+release_time = 0.7

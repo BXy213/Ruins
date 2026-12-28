@@ -369,6 +369,7 @@ func die() -> void:
 	
 	is_dead = true
 	change_state(CharacterState.DEAD)
+	on_death()
 	
 	print("💀 ", character_name, " 死亡!")
 	
@@ -385,6 +386,10 @@ func die() -> void:
 	
 	# 发出死亡信号
 	character_died.emit(self)
+
+# Once per death, after setting is_dead and before observers count the kill.
+func on_death() -> void:
+	pass
 
 func respawn() -> void:
 	"""重生"""
