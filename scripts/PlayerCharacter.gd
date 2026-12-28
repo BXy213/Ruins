@@ -194,35 +194,8 @@ func execute_attack(target_position: Vector2, _target: Node = null) -> void:
 	change_state(CharacterState.IDLE)
 
 func create_basic_attack_projectile(target_pos: Vector2) -> void:
-	"""创建普攻弹道"""
-	var projectile_scene = load(Constants.SCENE_SKILL_EFFECT) as PackedScene
-	var projectile = projectile_scene.instantiate()
-	
-	# 设置弹道属性
-	projectile.position = position
-	projectile.skill_type = "projectile"
-	projectile.visual_id = &"basic"
-	projectile.damage = current_attack_damage
-	projectile.speed = 500
-	projectile.max_distance = attack_range
-	projectile.life_time = 3.0
-	projectile.collision_layer = Constants.LAYER_PLAYER_PROJECTILE
-	projectile.collision_mask = Constants.MASK_WORLD_AND_ENEMIES
-	projectile.source = self  # 设置伤害来源为玩家
-	
-	# 计算方向
-	var direction = (target_pos - position).normalized()
-	projectile.direction = direction
-	
-	# 添加到场景
-	var skill_effects = get_tree().current_scene.get_node_or_null(Constants.NODE_SKILL_EFFECTS)
-	if skill_effects:
-		skill_effects.add_child(projectile)
-	else:
-		get_tree().current_scene.add_child(projectile)
-	
-	# ✅ 在设置完所有属性并添加到场景后初始化
-	projectile.initialize()
+	var direction := global_position.direction_to(target_pos)
+	ProjectileSpawner.launch(self, preload("res://resources/projectiles/basic.tres"), direction, current_attack_damage)
 
 func _show_buff_art(buff: BuffSystem.BuffInstance) -> void:
 	if buff.buff_type == BuffSystem.BuffType.DAMAGE_BOOST:

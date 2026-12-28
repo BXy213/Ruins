@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/SkillData.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/active/SwiftStrikeSkill.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+skill_id = "swift_strike"
+display_name = "灵动迅捷"
+description = "获得5秒加速和攻击强化"
+icon_index = 7
+behavior = ExtResource("2_behavior")
+cooldown = 10.0
+mana_cost = 35
+aim = 0
+color = Color(1.0, 0.8, 0.2, 1)
+max_range = 0.0
+duration = 5.0
+buff_strength = 0.5
+attack_boost = 0.3

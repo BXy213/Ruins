@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/SkillData.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/active/FrostArmorSkill.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+skill_id = "frost_armor"
+display_name = "寒冰护甲"
+description = "获得护甲，减少50%伤害，攻击你的敌人会被减速"
+icon_index = 14
+behavior = ExtResource("2_behavior")
+cooldown = 12.0
+mana_cost = 40
+aim = 0
+color = Color(0.5, 0.8, 1.0, 1)
+max_range = 0.0
+duration = 8.0
+buff_strength = 0.5

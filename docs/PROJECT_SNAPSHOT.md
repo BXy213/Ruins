@@ -4,11 +4,11 @@
 
 ## Metadata
 
-- Generated: 2026-12-28 02:28:13 UTC
+- Generated: 2026-12-28 06:55:13 UTC
 - Root: `Godot exp`
 - Detected project types: Godot
 - Git branch: `master`
-- Git commit: `82dc5aa`
+- Git commit: `e4c28a7`
 
 ## Important Files
 
@@ -21,10 +21,10 @@
 - `.codex/` - 3 files
 - `art/` - 38 files
 - `docs/` - 5 files
-- `resources/` - 14 files
-- `Scenes/` - 13 files
-- `scripts/` - 69 files
-- `tests/` - 7 files
+- `resources/` - 44 files
+- `Scenes/` - 10 files
+- `scripts/` - 74 files
+- `tests/` - 8 files
 - `.editorconfig`
 - `.gitattributes`
 - `.gitignore`
@@ -40,10 +40,10 @@
 
 | Extension | Type | Count |
 | --- | --- | ---: |
-| `.gd` | GDScript | 78 |
+| `.gd` | GDScript | 84 |
+| `.tres` | Godot Resource | 44 |
 | `.png` |  | 30 |
-| `.tscn` | Godot Scene | 14 |
-| `.tres` | Godot Resource | 14 |
+| `.tscn` | Godot Scene | 11 |
 | `.md` | Markdown | 8 |
 | `.wav` |  | 6 |
 | `[no extension]` |  | 3 |
@@ -65,11 +65,8 @@
 - `Scenes/HelpScene.tscn` - root `HelpMenu` (Control)
 - `Scenes/MainScene.tscn` - root `MainMenu` (Control)
 - `Scenes/Player.tscn` - root `Player` (CharacterBody2D)
-- `Scenes/ShockwaveSkill.tscn` - root `ShockwaveEffect` (Area2D)
-- `Scenes/SkillEffect.tscn` - root `SkillEffect` (Area2D)
+- `Scenes/projectiles/Projectile.tscn` - root `Projectile` (Area2D)
 - `Scenes/SkillIndicator.tscn` - root `SkillIndicator` (Node2D)
-- `Scenes/SonicWaveSkill.tscn` - root `ShockwaveEffect` (Area2D)
-- `Scenes/TornadoSkill.tscn` - root `TornadoEffect` (Area2D)
 - `Scenes/world/EncounterPoint.tscn` - root `EncounterPoint` (Node2D)
 - `Scenes/world/WorldMap.tscn` - root `WorldMap` (Node2D)
 - `Scenes/WorldTestScene.tscn`
@@ -85,7 +82,6 @@
 - `scripts/combat/CombatFX.gd` - class `CombatFX`; extends `Node2D`; funcs `_on_buff_removed`, `_process`, `_draw`
 - `scripts/combat/EnemyVisual.gd` - class `EnemyVisual`; extends `RefCounted`; funcs `setup`, `face_target`, `update_motion`, `_sample`, `_clear`, `_clear_field`, `pulse`, `damage_flash`
 - `scripts/combat/FieldArt.gd` - class `FieldArt`; extends `Node2D`; funcs `sample_warning`, `_process`, `_draw`, `_rim`, `_chains`, `_flame`, `_meteor`, `_blast`
-- `scripts/combat/ProjectileArt.gd` - class `ProjectileArt`; extends `Node2D`; funcs `_process`, `_draw`, `_orb`, `_wave`, `_fire`, `_ice`
 - `scripts/combat/SoldierPose.gd` - class `SoldierPose`; extends `Node2D`; funcs `_ready`, `sample`, `_draw`, `_arm`, `_draw_bow`, `_draw_sword`, `_draw_cut`
 - `scripts/combat/SpellLink.gd` - class `SpellLink`; extends `Node2D`; funcs `_process`, `_draw`
 - `scripts/core/DebugLog.gd` - class `DebugLog`; extends `RefCounted`
@@ -110,31 +106,37 @@
 - `scripts/HelpMenu.gd` - extends `Control`; funcs `_ready`, `_on_back_button_pressed`
 - `scripts/MainMenu.gd` - extends `Control`; funcs `_ready`, `_on_start_button_pressed`, `_on_help_button_pressed`, `_on_quit_button_pressed`
 - `scripts/PlayerCharacter.gd` - signals `player_leveled_up`; exports `experience`, `level`; funcs `_init`, `post_ready_setup`, `setup_walk_sprite`, `_draw`, `play_death_effect`, `setup_state_manager`, `_input`, `handle_movement`
-- `scripts/PlayerStateManager.gd` - class `PlayerStateManager`; extends `Node`; signals `state_changed`, `skill_selected`, `skill_deselected`, `skill_cast_requested`; funcs `_init`, `find_skill_indicator`, `transition_to_state`, `try_select_skill`, `handle_auto_cast_skill`, `enter_skill_targeting_state`, `show_skill_indicator`, `cancel_skill_selection`
-- `scripts/registries/SkillRegistry.gd` - class `SkillRegistry`; extends `RefCounted`
-- `scripts/SkillBase.gd` - class `SkillBase`; extends `RefCounted`; exports `skill_id`, `skill_name`, `cooldown`, `mana_cost`, `max_range`; funcs `_init`, `can_cast`, `on_skill_selected`, `on_skill_deselected`, `cast_skill`, `execute_skill_effect`, `get_skill_indicator_info`, `get_cast_type_string`
-- `scripts/SkillButton.gd` - extends `Button`; funcs `_ready`, `set_skill`, `refresh`, `_draw`
-- `scripts/SkillEffect.gd` - extends `Area2D`; exports `speed`, `life_time`, `max_distance`; funcs `initialize`, `is_projectile_type`, `setup_projectile_skill`, `setup_directional_collision`, `update_rotation`, `setup_enemy_projectile`, `setup_instant`, `setup_heal`
-- `scripts/SkillIndicator.gd` - extends `Node2D`; funcs `_ready`, `show_indicator`, `hide_indicator`, `_process`, `_get_player`, `clamp_position_to_range`, `get_clamped_position`, `find_enemy_at_cursor`
-- `scripts/SkillManager.gd` - extends `Node`; signals `skills_changed`; exports `initial_skills`; funcs `_ready`, `roll_choices`, `learn_skill`, `swap_skill`, `get_skill_instance`
-- `scripts/skills/BlinkSkill.gd` - class `BlinkSkill`; extends `SkillBase`; exports `blink_distance`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/ChainLightningSkill.gd` - class `ChainLightningSkill`; extends `SkillBase`; exports `damage_multiplier`, `bounce_count`, `bounce_range`, `damage_reduction`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/DrainLifeSkill.gd` - class `DrainLifeSkill`; extends `SkillBase`; exports `damage_multiplier`, `lifesteal_percent`, `search_radius`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/FireballSkill.gd` - class `FireballSkill`; extends `SkillBase`; exports `damage_multiplier`, `damage_boost_strength`, `damage_boost_duration`, `projectile_width`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/FlameStormSkill.gd` - class `FlameStormSkill`; extends `SkillBase`; exports `damage_multiplier_per_tick`, `storm_duration`, `tick_interval`, `storm_radius`; funcs `_init`, `execute_skill_effect`, `_on_storm_tick`, `_cleanup_storm`, `get_skill_indicator_info`
-- `scripts/skills/FrostArmorSkill.gd` - class `FrostArmorSkill`; extends `SkillBase`; exports `armor_duration`, `damage_reduction`, `slow_duration`, `slow_strength`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/HealSkill.gd` - class `HealSkill`; extends `SkillBase`; exports `heal_duration`, `heal_strength`; funcs `_init`, `on_skill_selected`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/IceSpikeSkill.gd` - class `IceSpikeSkill`; extends `SkillBase`; exports `damage_multiplier`, `slow_strength`, `slow_duration`, `projectile_width`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/ManaRestoreSkill.gd` - class `ManaRestoreSkill`; extends `SkillBase`; exports `mana_duration`, `mana_strength`; funcs `_init`, `on_skill_selected`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/MeteorSkill.gd` - class `MeteorSkill`; extends `SkillBase`; exports `damage_multiplier`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/PoisonShotSkill.gd` - class `PoisonShotSkill`; extends `SkillBase`; exports `damage_multiplier`, `poison_duration`, `poison_strength`, `projectile_width`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/ShockwaveSkill.gd` - class `ShockwaveSkill`; extends `SkillBase`; exports `damage_multiplier`, `wave_speed`, `wave_distance`, `wave_width`; funcs `_init`, `create_skill_effect`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/SnipeSkill.gd` - class `SnipeSkill`; extends `SkillBase`; exports `damage_multiplier`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/SonicWaveSkill.gd` - class `SonicWaveSkill`; extends `SkillBase`; exports `damage_multiplier`, `slow_duration`, `slow_strength`, `knockback_distance`, `wave_speed`; funcs `_init`, `create_skill_effect`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/SplitShotSkill.gd` - class `SplitShotSkill`; extends `SkillBase`; exports `damage_multiplier`, `max_targets`, `search_radius`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/SwiftStrikeSkill.gd` - class `SwiftStrikeSkill`; extends `SkillBase`; exports `buff_duration`, `speed_boost_strength`, `damage_boost_strength`; funcs `_init`, `on_skill_selected`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/TornadoSkill.gd` - class `TornadoSkill`; extends `SkillBase`; exports `damage_multiplier`, `stun_duration`, `tornado_speed`, `tornado_distance`, `tornado_width`; funcs `_init`, `create_skill_effect`, `execute_skill_effect`, `get_skill_indicator_info`
-- `scripts/skills/VoidPrisonSkill.gd` - class `VoidPrisonSkill`; extends `SkillBase`; exports `damage_multiplier`, `prison_radius`, `stun_duration`, `delay`; funcs `_init`, `execute_skill_effect`, `get_skill_indicator_info`
+- `scripts/PlayerStateManager.gd` - class `PlayerStateManager`; extends `Node`; signals `state_changed`, `skill_selected`, `skill_deselected`, `skill_cast_requested`; funcs `_init`, `_ready`, `transition_to_state`, `handle_skill_key_input`, `handle_left_click`, `try_cast_skill`, `_cast`, `_finish_if_current`
+- `scripts/projectiles/Projectile.gd` - class `Projectile`; extends `Area2D`; funcs `_ready`, `_physics_process`, `_on_body_entered`, `_apply_hit_effects`
+- `scripts/projectiles/ProjectileArt.gd` - class `ProjectileArt`; extends `Node2D`; funcs `_process`, `_draw`, `_orb`, `_wave`, `_fire`, `_ice`
+- `scripts/projectiles/ProjectileData.gd` - class `ProjectileData`; extends `Resource`; exports `visual_id`, `speed`, `lifetime`, `distance`, `range_scale`
+- `scripts/projectiles/ProjectileSpawner.gd` - class `ProjectileSpawner`; extends `RefCounted`
+- `scripts/skills/active/BlinkSkill.gd` - class `BlinkSkill`; extends `SkillBase`; funcs `resolve_target`, `execute_skill_effect`
+- `scripts/skills/active/ChainLightningSkill.gd` - class `ChainLightningSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/DrainLifeSkill.gd` - class `DrainLifeSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/FireballSkill.gd` - class `FireballSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/FlameStormSkill.gd` - class `FlameStormSkill`; extends `SkillBase`; funcs `execute_skill_effect`, `_tick`, `_cleanup`
+- `scripts/skills/active/FrostArmorSkill.gd` - class `FrostArmorSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/HealSkill.gd` - class `HealSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/IceSpikeSkill.gd` - class `IceSpikeSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/ManaRestoreSkill.gd` - class `ManaRestoreSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/MeteorSkill.gd` - class `MeteorSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/PoisonShotSkill.gd` - class `PoisonShotSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/ShockwaveSkill.gd` - class `ShockwaveSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/SnipeSkill.gd` - class `SnipeSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/SonicWaveSkill.gd` - class `SonicWaveSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/SplitShotSkill.gd` - class `SplitShotSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/SwiftStrikeSkill.gd` - class `SwiftStrikeSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/TornadoSkill.gd` - class `TornadoSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/active/VoidPrisonSkill.gd` - class `VoidPrisonSkill`; extends `SkillBase`; funcs `execute_skill_effect`
+- `scripts/skills/SkillBase.gd` - class `SkillBase`; extends `RefCounted`; funcs `_init`, `get_cooldown_remaining`, `can_cast`, `resolve_target`, `cast_skill`, `attack_damage`, `launch_projectile`
+- `scripts/skills/SkillCastContext.gd` - class `SkillCastContext`; extends `RefCounted`; funcs `_init`
+- `scripts/skills/SkillData.gd` - class `SkillData`; extends `Resource`; exports `skill_id`, `display_name`, `description`, `icon_index`, `behavior`; funcs `is_auto_cast`
+- `scripts/skills/SkillIndicator.gd` - extends `Node2D`; funcs `_ready`, `show_indicator`, `hide_indicator`, `_process`, `update_preview`, `_highlight`, `_clear_highlight`, `_draw`
+- `scripts/skills/SkillManager.gd` - extends `Node`; signals `skills_changed`; exports `initial_skills`; funcs `_ready`, `roll_choices`, `learn_skill`, `swap_skill`, `get_skill_instance`
+- `scripts/skills/SkillRegistry.gd` - class `SkillRegistry`; extends `RefCounted`
+- `scripts/skills/SkillTargeting.gd` - class `SkillTargeting`; extends `RefCounted`
+- `scripts/ui/SkillButton.gd` - extends `Button`; funcs `_ready`, `set_skill`, `refresh`, `_draw`
 - `scripts/ui/UIStyleFactory.gd` - class `UIStyleFactory`; extends `RefCounted`
 - `scripts/UIManager.gd` - extends `Control`; funcs `_ready`, `_input`, `_process`, `_refresh_hud`, `_on_skill_button_pressed`, `_on_skills_changed`, `update_skill_ui`, `update_player_status_ui`
 - `scripts/world/EncounterConfig.gd` - class `EncounterConfig`; extends `Resource`; exports `display_name`, `threat_level`, `spawn_groups`, `activation_radius`, `leash_radius`; funcs `validate`
@@ -151,9 +153,7 @@
 - `tests/CombatArena.gd` - extends `SceneTree`; funcs `_initialize`, `check`, `_step`, `_projectile`, `_run`, `setup_arena`
 - `tests/CombatPlaytest.gd` - extends `Node2D`; funcs `_enter_tree`, `_ready`, `_unhandled_key_input`, `_place_player`
 - `tests/enemy_contract.gd` - funcs `_run`, `_spawn`, `_roster`, `_multipliers`, `_target_loss`, `_bomber`, `_healing`, `_instant_shot`
-- `tests/showcase.gd` - funcs `_run`, `_spawn`, `_cast`, `_count`, `_spells`, `_boosts`, `_specialists`, `_walk`
-- `tests/world_integration.gd` - extends `SceneTree`; funcs `_initialize`, `check`, `frames`, `_run`, `_test_foot_ring`, `_test_cross_chunk_combat`, `_choose_first`, `_test_level_choices`
-- `tests/world_visual.gd` - extends `SceneTree`; funcs `_initialize`, `_run`, `_capture_enemy_rings`, `_click`, `_capture`
+- ... 4 more scripts omitted
 
 ## Maintenance Notes
 

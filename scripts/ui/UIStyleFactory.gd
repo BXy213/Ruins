@@ -6,16 +6,12 @@ const JADE := Color("14695f")
 const PAPER := Color("fff7df")
 const BRASS := Color("bc8844")
 const ICONS := preload("res://art/skill_icons.png")
-const ICON_IDS := [
-	"fireball", "ice_spike", "heal", "meteor", "snipe", "mana_restore",
-	"poison_shot", "swift_strike", "tornado", "sonic_wave", "blink", "drain_life",
-	"chain_lightning", "flame_storm", "frost_armor", "split_shot", "shockwave", "void_prison"
-]
 
 static func skill_icon(id: String) -> AtlasTexture:
-	var index := ICON_IDS.find(id)
-	if index < 0:
+	var data := SkillRegistry.get_data(id)
+	if not data:
 		return null
+	var index := data.icon_index
 	var icon := AtlasTexture.new()
 	icon.atlas = ICONS
 	var side := ICONS.get_width() / 6.0

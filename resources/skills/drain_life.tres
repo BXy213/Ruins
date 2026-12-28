@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/SkillData.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/active/DrainLifeSkill.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+skill_id = "drain_life"
+display_name = "生命汲取"
+description = "汲取敌人生命，造成伤害并恢复自身"
+icon_index = 11
+behavior = ExtResource("2_behavior")
+cooldown = 5.0
+mana_cost = 30
+aim = 4
+color = Color(0.6, 0.0, 0.6, 1)
+max_range = 400.0
+radius = 150.0
+damage_multiplier = 1.8
+lifesteal = 0.5

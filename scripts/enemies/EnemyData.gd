@@ -30,5 +30,4 @@ enum Pose { NONE, SWORD, BOW, HEAVY_SWORD }
 @export_range(0, 10, 0.01) var release_time := 0.0
 @export_range(0, 10, 0.01) var recovery_time := 0.0
 @export_range(1, 180, 0.1) var sector_degrees := 100.8
-@export var projectile_style: StringName
-@export var projectile_speed := 300.0
+@export var projectile: ProjectileData

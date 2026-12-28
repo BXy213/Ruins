@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/SkillData.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/active/FlameStormSkill.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+skill_id = "flame_storm"
+display_name = "烈焰风暴"
+description = "召唤持续4秒的烈焰风暴，持续伤害范围内敌人"
+icon_index = 13
+behavior = ExtResource("2_behavior")
+cooldown = 12.0
+mana_cost = 70
+aim = 3
+color = Color(1.0, 0.3, 0.0, 1)
+max_range = 600.0
+radius = 180.0
+damage_multiplier = 0.4
+duration = 4.0
+tick_interval = 0.5

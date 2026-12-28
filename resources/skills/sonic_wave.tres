@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/SkillData.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/active/SonicWaveSkill.gd" id="2_behavior"]
+[ext_resource type="Resource" path="res://resources/projectiles/sonic_wave.tres" id="3_shot"]
+
+[resource]
+script = ExtResource("1_data")
+skill_id = "sonic_wave"
+display_name = "超震声波"
+description = "发射穿透声波，伤害、减速并击退沿途敌人"
+icon_index = 9
+behavior = ExtResource("2_behavior")
+cooldown = 10.0
+mana_cost = 45
+aim = 1
+color = Color(1.0, 0.5, 0.0, 0.7)
+max_range = 0.0
+projectile = ExtResource("3_shot")
+damage_multiplier = 1.8

@@ -37,7 +37,7 @@ static func burst(source: Node2D, point: Vector2, kind: StringName, direction: V
 	effect.duration = 0.14 if is_launch else (0.34 if kind == &"fireball" else 0.25)
 	var scene := source.get_tree().current_scene
 	CombatFeedback.emit_at(scene, point, kind, is_launch)
-	var layer := scene.get_node_or_null("SkillEffects")
+	var layer := scene.get_node_or_null(GameConstants.NODE_COMBAT_EFFECTS)
 	(layer if layer else scene).add_child(effect)
 	effect.global_position = point
 	effect.rotation = direction.angle()

@@ -252,17 +252,19 @@ func _test_navigation_and_blink() -> void:
 	check(enemy.health == health_before, "world rock shelf blocks projectile damage")
 	point.queue_free()
 	await frames()
-	var blink := BlinkSkill.new(player, player.get_node("SkillManager"))
+	var mana_before: int = player.mana
+	player.mana = player.max_mana
 	player.global_position = Vector2(150, 2600)
-	blink.execute_skill_effect(Vector2(-100, 2600), null)
+	SkillRegistry.create_skill("blink", player, skills).cast_skill(Vector2(-100, 2600))
 	check(player.global_position.x >= 125, "blink cannot leave world boundary")
 	player.global_position = Vector2(1000, 2400)
-	blink.execute_skill_effect(Vector2(1000, 2200), null)
+	SkillRegistry.create_skill("blink", player, skills).cast_skill(Vector2(1000, 2200))
 	check(player.global_position.y >= 2333, "blink trims destination before solid terrain")
 	player.global_position = Vector2(1200, 2600)
-	blink.execute_skill_effect(Vector2(1400, 2600), null)
+	SkillRegistry.create_skill("blink", player, skills).cast_skill(Vector2(1400, 2600))
 	check(player.global_position == Vector2(1400, 2600), "blink crosses chunk boundary on clear ground")
 	player.global_position = WorldLayout.SPAWN
+	player.mana = mana_before
 
 func _test_full_reset_rewards() -> void:
 	var point: EncounterPoint = world.encounters[4]
@@ -447,9 +449,7 @@ func _test_exhausted_library() -> void:
 	skills.swap_skill(0, null)
 	skills.swap_skill(0, spell)
 	check(not skills.get_skill_instance(0).can_cast(), "re-equipping cannot bypass cooldown")
-	var effect: Node = spell.create_skill_effect("instant", player.global_position)
-	effect.life_time = 0.08
-	effect.initialize()
+	var effect := FieldArt.play(player, player.global_position, &"blink", 42, 0.08)
 	game.pause_game()
 	var remaining := spell.get_cooldown_remaining()
 	await frames(12)

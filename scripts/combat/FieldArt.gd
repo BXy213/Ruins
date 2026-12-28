@@ -14,7 +14,7 @@ static func play(source: Node2D, at: Vector2, style: StringName, size: float, se
 	fx.radius = size
 	fx.duration = seconds
 	fx.z_index = -3
-	source.get_tree().current_scene.get_node("SkillEffects").add_child(fx)
+	source.get_tree().current_scene.get_node(GameConstants.NODE_COMBAT_EFFECTS).add_child(fx)
 	fx.global_position = at
 	if style in [&"fuse", &"boss_warning"]:
 		fx.set_process(false)

@@ -9,10 +9,8 @@ const NODE_SKILL_MANAGER := "SkillManager"
 const NODE_STATE_MANAGER := "StateManager"
 const NODE_WORLD_MANAGER := "WorldManager"
 const NODE_GAME_MANAGER := "GameManager"
-const NODE_SKILL_EFFECTS := "SkillEffects"
+const NODE_COMBAT_EFFECTS := "CombatEffects"
 const NODE_SKILL_INDICATOR := "SkillIndicator"
-
-const SCENE_SKILL_EFFECT := "res://Scenes/SkillEffect.tscn"
 
 const LAYER_DEFAULT := 1
 const LAYER_WORLD := LAYER_DEFAULT

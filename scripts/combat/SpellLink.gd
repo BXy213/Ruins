@@ -28,7 +28,7 @@ static func play(a: Node2D, b: Node2D, style: StringName) -> void:
 			fx.sender = a
 			fx.receiver = b
 			fx.duration = 0.66
-	a.get_tree().current_scene.get_node("SkillEffects").add_child(fx)
+	a.get_tree().current_scene.get_node(GameConstants.NODE_COMBAT_EFFECTS).add_child(fx)
 	CombatFX.burst(a, fx.end, style, fx.start.direction_to(fx.end))
 
 func _process(delta: float) -> void:

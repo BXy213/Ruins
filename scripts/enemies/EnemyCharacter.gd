@@ -203,22 +203,8 @@ func _finish_attack() -> void:
 		change_state(CharacterState.IDLE)
 
 func create_attack_projectile(forward_offset := 0.0) -> void:
-	var scene := load(Constants.SCENE_SKILL_EFFECT) as PackedScene
-	var projectile = scene.instantiate()
-	projectile.skill_type = "enemy_projectile"
-	projectile.damage = current_attack_damage
-	projectile.speed = data.projectile_speed
-	projectile.visual_id = data.projectile_style
-	projectile.max_distance = attack_range * 2
-	projectile.life_time = 3.0
-	projectile.collision_layer = Constants.LAYER_ENEMY
-	projectile.collision_mask = Constants.MASK_WORLD_AND_PLAYERS
-	projectile.source = self
-	projectile.direction = attack.aim
-	projectile.position = global_position + attack.aim * forward_offset
-	var effects := get_tree().current_scene.get_node_or_null(Constants.NODE_SKILL_EFFECTS)
-	(effects if effects else get_tree().current_scene).add_child(projectile)
-	projectile.initialize()
+	var profile := data.projectile if data.projectile else preload("res://resources/projectiles/slime.tres")
+	ProjectileSpawner.launch(self, profile, attack.aim, current_attack_damage, true, forward_offset)
 
 func take_damage(amount: int, source: Node = null) -> void:
 	if is_dead or encounter_returning:

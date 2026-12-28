@@ -40,7 +40,7 @@ func _step(ticks: int, still := "") -> void:
 
 func _projectile(id: StringName) -> Area2D:
 	for effect in effects.get_children():
-		if effect is Area2D and effect.visual_id == id:
+		if effect is Projectile and effect.visual_id == id:
 			return effect
 	return null
 
@@ -62,7 +62,7 @@ func setup_arena(zoom := 2.0) -> void:
 	player.global_position = CENTER - Vector2(62, 0)
 	player.update_facing_direction(Vector2.RIGHT)
 	player.update_walk_animation(0, Vector2.ZERO)
-	effects = scene.get_node("SkillEffects")
+	effects = scene.get_node(GameConstants.NODE_COMBAT_EFFECTS)
 	scene.get_node("WorldManager").set_physics_process(false)
 	scene.get_node("UI").hide()
 	var camera := Camera2D.new()

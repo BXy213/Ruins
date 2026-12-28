@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/EnemyData.gd" id="1_data"]
 [ext_resource type="Texture2D" path="res://art/enemies/enemy_ranged.png" id="2_sprite"]
+[ext_resource type="Resource" path="res://resources/projectiles/arrow.tres" id="3_shot"]
 
 [resource]
 script = ExtResource("1_data")
@@ -21,5 +22,4 @@ pose = 2
 lock_time = 0.35
 release_time = 0.55
 recovery_time = 0.2
-projectile_style = &"arrow"
-projectile_speed = 350.0
+projectile = ExtResource("3_shot")

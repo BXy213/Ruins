@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/EnemyData.gd" id="1_data"]
 [ext_resource type="Texture2D" path="res://art/enemies/enemy_boss.png" id="2_sprite"]
+[ext_resource type="Resource" path="res://resources/projectiles/boss_orb.tres" id="3_shot"]
 
 [resource]
 script = ExtResource("1_data")
@@ -17,5 +18,4 @@ lose_distance = 600.0
 scan_interval = 1
 attack_range = 500.0
 cooldown = 2.5
-projectile_style = &"boss_orb"
-projectile_speed = 400.0
+projectile = ExtResource("3_shot")

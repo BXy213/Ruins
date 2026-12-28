@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/SkillData.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/active/BlinkSkill.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+skill_id = "blink"
+display_name = "闪现"
+description = "瞬移到目标位置，最大距离300像素"
+icon_index = 10
+behavior = ExtResource("2_behavior")
+cooldown = 10.0
+mana_cost = 30
+aim = 2
+color = Color(0.8, 0.3, 1.0, 1)
+max_range = 300.0

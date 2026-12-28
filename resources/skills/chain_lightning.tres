@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/SkillData.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/active/ChainLightningSkill.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+skill_id = "chain_lightning"
+display_name = "闪电链"
+description = "释放弹跳闪电，最多弹跳3次"
+icon_index = 12
+behavior = ExtResource("2_behavior")
+cooldown = 8.0
+mana_cost = 50
+aim = 4
+color = Color(0.3, 0.6, 1.0, 1)
+max_range = 500.0
+selection_radius = 100.0
+damage_multiplier = 1.5
+max_targets = 4
+bounce_range = 250.0
+bounce_multiplier = 0.8

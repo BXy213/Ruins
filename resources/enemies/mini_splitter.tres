@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/EnemyData.gd" id="1_data"]
 [ext_resource type="Texture2D" path="res://art/enemies/enemy_mini_splitter.png" id="2_sprite"]
+[ext_resource type="Resource" path="res://resources/projectiles/slime_mini.tres" id="3_shot"]
 
 [resource]
 script = ExtResource("1_data")
@@ -18,5 +19,4 @@ scan_interval = 0.5
 attack_range = 120.0
 cooldown = 1.2
 hop_height = 6.0
-projectile_style = &"slime_mini"
-projectile_speed = 300.0
+projectile = ExtResource("3_shot")

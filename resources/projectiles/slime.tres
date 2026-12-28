@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ProjectileData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/projectiles/ProjectileData.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+visual_id = &"slime"
+speed = 300.0
+lifetime = 3.0
+distance = 0.0
+range_scale = 2.0

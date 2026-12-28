@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/SkillData.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/active/HealSkill.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+skill_id = "heal"
+display_name = "治疗术"
+description = "持续回复生命值3秒"
+icon_index = 2
+behavior = ExtResource("2_behavior")
+cooldown = 15.0
+mana_cost = 30
+aim = 0
+color = Color(0, 1, 0, 1)
+max_range = 0.0
+duration = 3.0

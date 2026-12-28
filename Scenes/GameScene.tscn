@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bxrw8pd2qmqsr" path="res://Scenes/SkillIndicator.tscn" id="4_skill_indicator"]
 [ext_resource type="Script" uid="uid://de4m8x0728qp4" path="res://scripts/GameManager.gd" id="5_game_manager"]
 
-[ext_resource type="Script" path="res://scripts/SkillButton.gd" id="7_slot"]
+[ext_resource type="Script" path="res://scripts/ui/SkillButton.gd" id="7_slot"]
 
 [ext_resource type="Script" path="res://scripts/combat/CombatFeedback.gd" id="8_feedback"]
 
@@ -24,7 +24,7 @@ script = ExtResource("3_world")
 [node name="CombatFeedback" type="Node" parent="."]
 script = ExtResource("8_feedback")
 
-[node name="SkillEffects" type="Node2D" parent="."]
+[node name="CombatEffects" type="Node2D" parent="."]
 
 [node name="SkillIndicator" parent="." instance=ExtResource("4_skill_indicator")]
 
