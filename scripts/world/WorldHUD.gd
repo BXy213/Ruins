@@ -5,10 +5,13 @@ var world: Node
 var title: Label
 var status: Label
 const MAP_RECT := Rect2(26, 52, 180, 144)
+const MAP_PANEL := Rect2(16, 16, 200, 190)
+var threat_panel: Rect2:
+	get: return Rect2(size.x - 366, 18, 221, 67)
 var frame := UIStyleFactory.frame()
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var map_title := Label.new()
 	map_title.position = Vector2(26, 22)
@@ -55,9 +58,12 @@ func threat_color(level: int) -> Color:
 		return Color("ae3234")
 	return Color("995119") if level >= 3 else Color("156859")
 
+func _has_point(point: Vector2) -> bool:
+	return MAP_PANEL.has_point(point) or threat_panel.has_point(point)
+
 func _draw() -> void:
-	draw_style_box(frame, Rect2(16, 16, 200, 190))
-	draw_style_box(frame, Rect2(size.x - 366, 18, 221, 67))
+	draw_style_box(frame, MAP_PANEL)
+	draw_style_box(frame, threat_panel)
 	draw_rect(MAP_RECT.grow(2), Color("ae9360"))
 	draw_rect(MAP_RECT, Color("c3d3b6"))
 	var north := Vector2(195, 33)

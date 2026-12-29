@@ -237,7 +237,7 @@ func _test_navigation_and_blink() -> void:
 	check(not world.find_navigation_path(enemy.global_position, enemy.home_position).is_empty(), "wall-adjacent start resolves to reachable navigation cell")
 	point.begin_return()
 	enemy.buff_system.apply_buff(BuffSystem.BuffType.STUN, 8, 1, player)
-	enemy.current_speed = 500
+	enemy.base_speed = 500
 	player.global_position = WorldLayout.SPAWN
 	await frames(160)
 	check(enemy.global_position.distance_to(enemy.home_position) < 16, "enemy returns around rock shelf with physical collisions")
@@ -374,6 +374,7 @@ func _test_boss() -> void:
 	boss.set_process(false)
 	boss.summon_minions()
 	await frames()
+	var expected_damage: int = game.total_damage_dealt + boss.health
 	boss.take_damage(100000, player)
 	await frames()
 	check(not game.victory and point.state == EncounterPoint.State.ACTIVE, "boss death waits for surviving summons")
@@ -381,6 +382,7 @@ func _test_boss() -> void:
 	_choose_first()
 	for pass_index in range(3):
 		for enemy in point.enemies.values().duplicate():
+			expected_damage += enemy.health
 			enemy.take_damage(100000, player)
 		await frames()
 	check(point.state == EncounterPoint.State.CLEARED, "final encounter includes splits")
@@ -388,6 +390,7 @@ func _test_boss() -> void:
 	check(paused and game.victory and game.actions.is_visible_in_tree(), "final clear immediately wins")
 	check(not game.choices.visible and game.pending_choices == 0, "victory takes priority over final level choices")
 	check(not game.actions.get_node("Continue").visible, "winning ends this run")
+	check(game.total_damage_dealt == expected_damage and game.content.get_node("Message").text.ends_with(" " + str(expected_damage)), "victory includes the last hit without overkill")
 
 func _test_splitter() -> void:
 	var point: EncounterPoint = world.encounters[2]

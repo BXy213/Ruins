@@ -89,7 +89,7 @@ func damage_flash(continuous: bool) -> void:
 		for i in range(2):
 			flash.tween_property(sprite, "modulate", Color.WHITE, 0.05)
 			flash.tween_property(sprite, "modulate", sprite.modulate, 0.05)
-		enemy.create_shake_effect(2, 1.5, 0.03)
+		enemy.feedback.shake(2, 1.5, 0.03)
 
 func sword_contact(connected: bool) -> void:
 	CombatFeedback.emit_at(enemy.get_tree().current_scene, enemy.global_position, &"slash", true)

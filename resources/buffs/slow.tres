@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BuffData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buffs/BuffData.gd" id="1_buff"]
+
+[resource]
+script = ExtResource("1_buff")
+buff_type = 0
+display_name = "减速"
+category = 0
+stacking = 1

@@ -11,7 +11,7 @@ var age := 0.0
 var travel := Vector2.ZERO
 var flash := 0.0
 
-static func attach(unit: CharacterBase, buff: BuffSystem.BuffInstance) -> void:
+static func attach(unit: CharacterBase, buff: BuffInstance) -> void:
 	if not STYLES.has(buff.buff_type):
 		return
 	var art := BuffArt.new()
@@ -23,7 +23,7 @@ static func attach(unit: CharacterBase, buff: BuffSystem.BuffInstance) -> void:
 		unit.damage_taken.connect(art._deflect)
 	CombatFX.burst(unit, unit.global_position, art.kind, Vector2.UP, true)
 
-func _removed(buff: BuffSystem.BuffInstance) -> void:
+func _removed(buff: BuffInstance) -> void:
 	if STYLES.get(buff.buff_type) == kind:
 		hide()
 		queue_free()

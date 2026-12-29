@@ -25,11 +25,13 @@ func _ready() -> void:
 	content.get_parent().add_theme_stylebox_override("panel", style)
 	UIStyleFactory.primary(actions.get_node("Continue"))
 	player.player_leveled_up.connect(_on_level_up)
+	player.damage_dealt.connect(_on_player_damage_dealt)
 	player.character_died.connect(_on_player_died)
 	world.final_objective_cleared.connect(_on_victory)
 
-func record_damage(damage: int) -> void:
-	total_damage_dealt += damage
+func _on_player_damage_dealt(result: DamageResult) -> void:
+	if result.target.character_type == CharacterBase.CharacterType.ENEMY:
+		total_damage_dealt += result.actual_damage
 
 func _show_panel(title: String, message: String, choosing := false) -> void:
 	get_tree().paused = true

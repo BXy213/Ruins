@@ -40,7 +40,8 @@ func _input(event: InputEvent) -> void:
 		return
 	match event.keycode:
 		KEY_ESCAPE:
-			if player.state_manager.is_selecting_skill():
+			if player.state_manager.handle_escape_key():
+				get_viewport().set_input_as_handled()
 				return
 			if skill_swap_panel.visible:
 				skill_swap_panel.hide()
@@ -64,7 +65,7 @@ func _refresh_hud() -> void:
 	world_hud.refresh()
 
 func _on_skill_button_pressed(slot: int) -> void:
-	player.state_manager.handle_skill_key_input(slot)
+	player.controls.select_skill(slot)
 
 func _on_skills_changed() -> void:
 	for i in range(skill_buttons.size()):
@@ -106,6 +107,7 @@ func create_skill_swap_ui() -> void:
 	skill_swap_panel.position = (get_viewport_rect().size - skill_swap_panel.size) / 2
 	skill_swap_panel.hide()
 	add_child(skill_swap_panel)
+	skill_swap_panel.visibility_changed.connect(_on_library_visibility_changed)
 
 	var title := Label.new()
 	title.text = "技能调配"
@@ -131,6 +133,9 @@ func create_skill_swap_ui() -> void:
 	library.add_theme_constant_override("h_separation", 8)
 	library.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(library)
+
+func _on_library_visibility_changed() -> void:
+	player.controls.library_open = skill_swap_panel.visible
 
 func _toggle_skill_swap() -> void:
 	skill_swap_panel.visible = not skill_swap_panel.visible
@@ -174,5 +179,4 @@ func refresh_skill_swap_panel() -> void:
 		library.add_child(button)
 
 func _equip(slot: int, skill: SkillBase) -> void:
-	player.state_manager.cancel_skill_selection()
 	skill_manager.swap_skill(slot, skill)

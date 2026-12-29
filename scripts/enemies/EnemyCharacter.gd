@@ -11,9 +11,7 @@ const Constants = preload("res://scripts/core/GameConstants.gd")
 		max_health = data.max_health
 		health = max_health
 		base_speed = data.speed
-		current_speed = base_speed
 		base_attack_damage = data.damage
-		current_attack_damage = base_attack_damage
 		attack_range = data.attack_range
 		attack_cooldown = data.cooldown
 		experience_reward = data.experience
@@ -58,6 +56,7 @@ func _ready() -> void:
 	if not foot_ring:
 		foot_ring = EnemyFootRing.new()
 		add_child(foot_ring)
+	state_changed.connect(_on_state_changed)
 	attack.released.connect(release_attack)
 	attack.finished.connect(_finish_attack)
 	var scan := Timer.new()
@@ -66,9 +65,6 @@ func _ready() -> void:
 	scan.timeout.connect(_scan)
 	add_child(scan)
 	scan.start()
-
-func post_ready_setup() -> void:
-	super.post_ready_setup()
 	add_to_group(Constants.GROUP_ENEMIES)
 
 func setup_visuals() -> void:
@@ -159,10 +155,9 @@ func _return_home() -> void:
 			encounter_returning = false
 			modulate = Color.WHITE
 
-func set_stunned(stunned: bool) -> void:
-	if stunned:
+func _on_state_changed(_previous: CharacterState, next: CharacterState) -> void:
+	if next == CharacterState.STUNNED:
 		attack.cancel()
-	super.set_stunned(stunned)
 
 func can_attack() -> bool:
 	return super.can_attack() and can_process_enemy_ai() and not attack.active
@@ -178,10 +173,6 @@ func perform_attack(target_position: Vector2, target: Node = null) -> bool:
 	if not target.is_inside_tree() or target.is_dead or target.is_queued_for_deletion():
 		return false
 	return accepts_target(target) and super.perform_attack(target_position, target)
-
-func start_attack_cooldown() -> void:
-	if attack_cooldown > 0:
-		super.start_attack_cooldown()
 
 # CharacterBase handles range, cooldown and state. The controller owns the
 # action until release/recovery or interruption, independently of AI targeting.
@@ -206,22 +197,11 @@ func create_attack_projectile(forward_offset := 0.0) -> void:
 	var profile := data.projectile if data.projectile else preload("res://resources/projectiles/slime.tres")
 	ProjectileSpawner.launch(self, profile, attack.aim, current_attack_damage, true, forward_offset)
 
-func take_damage(amount: int, source: Node = null) -> void:
-	if is_dead or encounter_returning:
-		return
-	if is_instance_valid(source) and source.is_in_group(Constants.GROUP_PLAYERS):
-		var game := get_tree().current_scene.get_node_or_null(Constants.NODE_GAME_MANAGER)
-		if game and game.has_method("record_damage"):
-			game.record_damage(amount)
-	var actual_damage := maxi(1, amount - current_defense)
-	var old_health := health
-	health = maxi(0, health - actual_damage)
-	health_changed.emit(old_health, health)
-	damage_taken.emit(actual_damage, source)
-	visual.damage_flash(is_instance_valid(source) and source is BuffSystem)
-	show_floating_damage(actual_damage)
-	if health <= 0:
-		die()
+func can_receive_damage() -> bool:
+	return super.can_receive_damage() and not encounter_returning
+
+func show_damage_effect(result: DamageResult) -> void:
+	visual.damage_flash(result.info.periodic)
 
 func _sprite_height() -> float:
 	if sprite is Sprite2D and sprite.texture:

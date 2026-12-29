@@ -38,8 +38,24 @@ Configuration lives in `resources/encounters/*.tres`; point placement lives in `
 
 ## Combat And Reused Systems
 
-- `CharacterBase.gd`: common character stats, combat and BuffSystem integration.
-- `PlayerCharacter.gd` handles input, movement/basic attacks, skills, XP, levels and death/respawn. The four rows in `art/traveler_walk.png` face down, left, up and right, each with four poses. Sprite scale is independent of the player collision box.
+### Characters, status effects and damage
+
+- `scripts/characters/CharacterBase.gd` owns HP, mana, common attack cooldown, control states and the death guard. Set `base_speed`, `base_attack_damage` and `base_defense` on the actor. Their `current_*` counterparts are derived values. `CharacterStats.gd` caches modifiers, so changing a base value during an effect takes effect immediately.
+- `scripts/buffs/BuffRegistry.gd` preloads the 12 shared `resources/buffs/<id>.tres` profiles. Each `BuffData` defines the name, category, stacking policy, tick amount and source grouping. Keep the serialized `BuffData.Type` values stable for projectiles and ring marks. `BuffSystem.BuffType` is the same enum.
+- Every actor has a `BuffSystem` node. Each `BuffInstance` owns its ID, strength, remaining time and source ID. Reapplication returns the active ID and emits `buff_updated`. Apply, refresh and removal update modifiers before feedback. A half-second clock runs poison and recovery through the last tick. Pauses and sleeping encounters freeze the clock. Death or return clears effects.
+- Strengthen and damage boost add against base attack with a single integer truncation. Speed uses `base_speed * max(0, 1 - slow) * (1 + haste)`. Repeated slows, haste and damage boosts refresh duration with the strongest value. Stun and silence extend duration. Recovery and same-caster poison add strength and keep the longer time. Different casters have separate poison ticks and one ring mark.
+- `take_damage(amount, source, periodic)` is shared by players and enemies. `scripts/combat/DamageSystem.gd` resolves a `DamageInfo` into a `DamageResult` with defense, reduction, actual HP lost, overkill and lethality. Positive hits use at least 1 damage after defense, then the stronger of frost armor and damage reduction. Frost armor slows living direct attackers for 2 seconds at 80% of its strength. Periodic damage cannot trigger that counter. Poison outlives a freed caster.
+- `CharacterBase` commits HP once and emits the attacker's `damage_dealt(result)` before lethal encounter callbacks. GameManager listens to the player for enemy HP lost, including poison and the winning blow. Life drain and damage numbers also use actual HP lost. Enemies reject damage during return via `can_receive_damage()`. Keep visual changes in `CharacterFeedback.gd` or the actor's `show_damage_effect(result)` override.
+
+### Player and controls
+
+- `scripts/player/PlayerCharacter.gd` coordinates the player and launches basic attacks. `PlayerMovement.gd` drives the body. `PlayerVisual.gd` handles the foot ring, walk, recoil, buff art, level pulse and death tint. The four rows in `art/traveler_walk.png` face down, left, up and right, each with four poses. Sprite scale is independent of the player collision box.
+- `PlayerInput.gd` samples WASD and handles world clicks in `_unhandled_input` after GUI controls. Keep the full-screen UIManager mouse filter on Ignore. WorldHUD accepts clicks only in the two visible panels. Slots and keys share the same action gate. Opening the library clears targeting and blocks combat input while allowing movement. Escape cancels targeting, closes the library or pauses in that order. Right click cancels selection before it can start an attack.
+- `PlayerStateManager.gd` owns selection and the 0.30 s basic attack release. Walking remains possible during release. Stun and death abort recovery and targeting. Silence and removing a selected skill also cancel targeting. Death stops the attack cooldown timer. WorldManager listens for `character_respawned` to place the player at camp.
+- `PlayerProgression.gd` carries overflow XP, applies stat growth and refills, and signals each earned level. PlayerCharacter forwards `player_leveled_up` to GameManager for queued choices.
+
+### Enemies
+
 - The seven built-in enemy scripts in `scripts/enemies/` directly extend `EnemyCharacter`. Splitter and mini splitter share a script. Classes supply their default profile in `_init()`. The eight `resources/enemies/<id>.tres` files use `EnemyData.gd` for base stats, texture, body size, pose, targeting, attack timing and projectile references. These resources are shared. Apply multipliers and buffs to the actor. `EncounterPoint` applies multipliers and zeroes reinforcement XP before adding the actor to the tree. Reapplying defaults in `_ready()` would overwrite these values.
 - `scripts/enemies/EnemyCharacter.gd` creates missing body nodes, attaches visuals and the foot ring, starts one targeting timer, gates AI, runs the physics loop and manages return. `EnemyTargeting.gd` finds the player with separate acquisition and loss ranges, or an injured ally. `EnemyMovement.gd` holds each actor's path and performs clearance checks. `move_towards()` sets velocity and the base moves the actor once per tick.
 - Implement `decide(distance, delta)` to choose movement or call `perform_attack(position, target)`. Use `on_scan()` for periodic support decisions and `update_passive(delta)` for independent actions such as summons. `accepts_target()` defines valid targets. The healer retains the player as its movement target while treating an injured ally in the same encounter within 300 units every 4 s.
@@ -52,6 +68,9 @@ Configuration lives in `resources/encounters/*.tres`; point placement lives in `
 - Elites predict movement and use a heavy 150-unit sweep (0.35 s lock, 0.75 s contact, 0.40 s recovery). Within 40 units they roll once per eligible swing for a green poison blade. The extra damage and poison require close contact, with an 8 s poison cooldown.
 - Bombers stop within 80 units and show a 100-unit, 0.70 s fuse that follows displacement. Killing a bomber still detonates it immediately. At or below half HP, the boss alternates an attack on a fixed ground position (110 units, 0.90 s) with a straight orb. The boss summons on engagement and every 15 s of active AI time. Physics drives both enemies' warning rings and damage. Stun or retreat cancels pending casts. Death clears warnings.
 - `scripts/factories/EnemyFactory.gd`: factory for eight canonical string IDs. Legacy room IDs, integer mappings and room-specific static constructors were removed.
+
+### Skills, projectiles and presentation
+
 - `scripts/skills/SkillManager.gd` rolls up to three unlearned skills. It auto-equips the first four and stores overflow in the library. Slots reference learned instances, preserving cooldowns across swaps. `SkillRegistry.CATALOG` preloads the 18 shared `resources/skills/<id>.tres` definitions in practice slot order. Each `SkillData` links a behavior script under `scripts/skills/active/`, an atlas index, targeting rules, costs and effect defaults. Add a definition to the catalog when adding a skill. Construct skills via `SkillRegistry.create_skill(id, player, manager)`.
 - `PlayerStateManager.gd` routes HUD and key input to the same cast path. `SkillIndicator.gd` previews the result of `SkillBase.resolve_target()`. At click time `SkillBase.cast_skill()` resolves again from the current cursor and world state. `SkillTargeting.gd` returns a `SkillCastContext` with the point, targets and validity. After validation, spend mana once, start the instance cooldown and run `execute_skill_effect(cast)`. Keep per-cast state off shared resources.
 - Snipe, chain lightning and life drain search near the raw cursor and check the actual first target against caster range. Split shot requires a nearby enemy. Invalid casts clear selection without spending mana or cooldown. Directional shots may miss. Area spells accept empty ground and clamp the center to cast range. Blink uses WorldManager for safe preview and landing, rejecting a zero-distance teleport.
@@ -89,6 +108,7 @@ godot --editor --path .
 godot --headless --editor --path . --import --quit
 godot --headless --path . --script tests/world_integration.gd
 godot --headless --path . --script tests/combat.gd --fixed-fps 60
+godot --headless --path . --script tests/character_contract.gd --fixed-fps 60
 godot --headless --path . --script tests/enemy_contract.gd --fixed-fps 60
 godot --headless --path . --script tests/skill_contract.gd --fixed-fps 60
 godot --path . --script tests/combat.gd --fixed-fps 60 --resolution 1280x720
@@ -100,11 +120,13 @@ godot --path . --script tests/world_visual.gd --rendering-method gl_compatibilit
 python "C:/Users/yangbo.ran/.codex/skills/project-context-maintainer/scripts/update_project_snapshot.py" --project .
 ```
 
-Integration tests cover 204 assertions including directional walk frames, skill icon coverage, enemy ring positioning and status changes, world navigation, activation, retreat, reset policies, per-member XP, queued skill choices, the exhausted pool, swapping, cooldowns, paused effects, custom PackedScene, summons/splits, final victory, death, restart and menu navigation.
+Integration tests cover 205 assertions including directional walk frames, skill icon coverage, enemy ring positioning and status changes, world navigation, activation, retreat, reset policies, per-member XP, queued skill choices, the exhausted pool, swapping, cooldowns, paused effects, custom PackedScene, summons/splits, final victory damage totals, death, restart and menu navigation.
 
 The separate combat suite runs 36 checks at 60 ticks per second. It covers strike timing, evasion, interruption, cover, projectile behavior, buff feedback and the F6 fixture. A rendered run writes key frames to ignored `.godot/world-qa/combat/`. Append `-- --record` to also capture every other frame of the five attacks.
 
 The combat suites use `tests/CombatArena.gd`. `tests/enemy_contract.gd` runs 57 checks covering profiles, node setup, stat isolation, interruption, same-frame duplicate input, one-shot detonation, healing, instant fire and audio cleanup.
+
+`tests/character_contract.gd` runs 80 checks covering buff profiles, stacking, removal, pauses, damage credit, caster lifetime, counters, real HUD and ground clicks, attack recovery, control priority, respawn and multi-level growth.
 
 `tests/skill_contract.gd` runs 107 checks covering catalog and projectile bindings, input and direct casts, target selection and cancellation, mana, cooldowns, pauses, cover, piercing, repeated contact and projectile lifetime.
 

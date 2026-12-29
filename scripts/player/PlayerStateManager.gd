@@ -15,14 +15,37 @@ var selected_skill_slot := -1
 var player: CharacterBase
 var skill_manager: Node
 var skill_indicator: Node
+var _release := Timer.new()
 
 func _init(caster: CharacterBase) -> void:
 	player = caster
 	skill_manager = player.get_node(GameConstants.NODE_SKILL_MANAGER)
 
 func _ready() -> void:
-	skill_indicator = player.get_tree().current_scene.get_node_or_null(GameConstants.NODE_SKILL_INDICATOR)
-	player.character_died.connect(cancel_skill_selection.unbind(1))
+	skill_indicator = player.get_parent().get_node_or_null(GameConstants.NODE_SKILL_INDICATOR)
+	_release.one_shot = true
+	_release.timeout.connect(_finish_release)
+	add_child(_release)
+	player.state_changed.connect(_on_character_state)
+	player.silenced.connect(cancel_skill_selection)
+	skill_manager.skills_changed.connect(_on_skills_changed)
+
+func _on_skills_changed() -> void:
+	if selected_skill and skill_manager.get_skill_instance(selected_skill_slot) != selected_skill:
+		cancel_skill_selection()
+
+func _on_character_state(_old: CharacterBase.CharacterState, next: CharacterBase.CharacterState) -> void:
+	match next:
+		CharacterBase.CharacterState.ATTACKING:
+			_release.start(0.3)
+		CharacterBase.CharacterState.STUNNED, CharacterBase.CharacterState.DEAD:
+			_release.stop()
+			cancel_skill_selection()
+
+func _finish_release() -> void:
+	if player.current_state == CharacterBase.CharacterState.ATTACKING:
+		var moving := not player.velocity.is_zero_approx()
+		player.change_state(CharacterBase.CharacterState.MOVING if moving else CharacterBase.CharacterState.IDLE)
 
 func transition_to_state(next: PlayerState) -> void:
 	var previous := current_state

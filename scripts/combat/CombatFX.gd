@@ -50,7 +50,7 @@ static func show_embers(player: Node2D) -> void:
 	player.add_child(effect)
 	player.buff_system.buff_removed.connect(effect._on_buff_removed)
 
-func _on_buff_removed(buff: BuffSystem.BuffInstance) -> void:
+func _on_buff_removed(buff: BuffInstance) -> void:
 	if buff.buff_type == BuffSystem.BuffType.DAMAGE_BOOST:
 		queue_free()
 

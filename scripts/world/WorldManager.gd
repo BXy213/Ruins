@@ -33,6 +33,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	player = get_tree().get_first_node_in_group(Constants.GROUP_PLAYERS)
 	if player:
+		player.character_respawned.connect(respawn_player.unbind(1))
 		respawn_player()
 		var camera := player.get_node_or_null("Camera2D") as Camera2D
 		if camera:
