@@ -107,5 +107,5 @@ func _hint_text() -> String:
 		return "%s  ·  %s" % [action, commands.target.character_name]
 	match commands.order:
 		Order.ATTACK_MOVE: return "攻击移动中    S 停止"
-		Order.MOVE: return "移动中    右键敌人连续攻击"
+		Order.MOVE: return "按住右键连续移动    S 停止"
 		_: return "右键移动或攻击    左键查看敌人"

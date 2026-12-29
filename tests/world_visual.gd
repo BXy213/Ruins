@@ -84,6 +84,9 @@ func _run() -> void:
 	await _capture("help")
 	current_scene.get_node("ScrollContainer/VBoxContainer/BackButton").pressed.emit()
 	await scene_changed
+	current_scene.get_node("VBoxContainer/StartButton").pressed.emit()
+	await scene_changed
+	await _capture("menu-start")
 	current_scene.queue_free()
 	await process_frame
 	quit(1 if failed else 0)

@@ -1,7 +1,7 @@
 class_name SkillRegistry
 extends RefCounted
 
-## Stable order for the four starting slots in CombatTestScene.
+## Full-library starts equip the first four entries in this order.
 const CATALOG: Array[SkillData] = [
 	preload("res://resources/skills/fireball.tres"),
 	preload("res://resources/skills/ice_spike.tres"),

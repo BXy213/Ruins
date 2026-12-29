@@ -29,6 +29,7 @@ func _run() -> void:
 		manager.learn_skill(SkillRegistry.create_skill(id, player, manager))
 	await _step(6)
 	await _movement()
+	await _hold_movement()
 	await _attacking()
 	await _pursuit()
 	await _attack_move()
@@ -56,16 +57,31 @@ func _key(code: Key) -> void:
 		event.pressed = down
 		root.push_input(event, true)
 
-func _press(at: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+func _motion(at: Vector2, holding := false) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = at
+	motion.button_mask = MOUSE_BUTTON_MASK_RIGHT if holding else 0
 	root.push_input(motion, true)
+
+func _button(at: Vector2, button: MouseButton, down: bool) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = button
+	click.position = at
+	click.pressed = down
+	root.push_input(click, true)
+
+func _press(at: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+	_motion(at)
 	for down in [true, false]:
-		var click := InputEventMouseButton.new()
-		click.button_index = button
-		click.position = at
-		click.pressed = down
-		root.push_input(click, true)
+		_button(at, button, down)
+
+func _hold(point: Vector2) -> void:
+	var at := player.get_canvas_transform() * point
+	_motion(at)
+	_button(at, MOUSE_BUTTON_RIGHT, true)
+
+func _steer(point: Vector2) -> void:
+	_motion(player.get_canvas_transform() * point, true)
 
 func _right(point: Vector2) -> void:
 	_press(player.get_canvas_transform() * point, MOUSE_BUTTON_RIGHT)
@@ -125,6 +141,101 @@ func _movement() -> void:
 	game.continue_game()
 	await _step(260)
 	check(player.position.distance_to(end) < 1.5 and orders.order == Order.IDLE, "physical route reaches the far side")
+	player.position = CENTER
+
+func _hold_movement() -> void:
+	var east := CENTER + Vector2(280, 0)
+	var north := CENTER + Vector2(40, -180)
+	var west := CENTER - Vector2(190, 0)
+	var hud := Vector2(90, 90)
+	var enemy := _dummy(CENTER + Vector2(165, -60))
+	var states: Array[int] = []
+	var marks: Array[Vector2] = []
+	var record_state := func(_old, next): states.append(next)
+	var record_mark := func(at, _valid, _aggressive): marks.append(at)
+	unit.state_changed.connect(record_state)
+	orders.destination_marked.connect(record_mark)
+	_hold(east)
+	_steer(north)
+	await _step(3)
+	check(orders.destination == east and unit.velocity.x > 0, "first click is immediate and tap ignores early pointer drift")
+	await _step(4)
+	check(orders.destination == north and unit.velocity.y < 0, "held right turns after a short delay")
+	_steer(west)
+	await _step(2)
+	check(orders.destination == west and unit.velocity.x < 0, "turn within two physics ticks")
+	_steer(enemy.position)
+	await _step(4, "steer")
+	check(orders.order == Order.MOVE and orders.target == null and orders.destination == enemy.position, "steering across an enemy never switches to attack")
+	check(states == [CharacterBase.CharacterState.MOVING] and marks == [east], "steering preserves walk state and click animation")
+	unit.state_changed.disconnect(record_state)
+	orders.destination_marked.disconnect(record_mark)
+	_steer(Vector2(1130, 2280))
+	await _step(5)
+	check(orders.destination == enemy.position and unit.velocity.x > 0, "crossing a rock keeps the last walkable route")
+	_steer(west)
+	await _step(4)
+	check(orders.destination == west and unit.velocity.x < 0, "steering recovers after a rock")
+	_motion(hud, true)
+	await _step(5)
+	check(orders.destination == west, "HUD is not a ground destination")
+	_button(hud, MOUSE_BUTTON_RIGHT, false)
+	_motion(player.get_canvas_transform() * north)
+	await _step(90)
+	check(orders.order == Order.IDLE and unit.position.distance_to(west) < 1.5, "release over HUD finishes only the last valid route")
+	_hold(west + Vector2(10, 0))
+	await _step(10)
+	_steer(north)
+	await _step(3)
+	check(orders.order == Order.MOVE and orders.destination == north, "hold can restart after reaching a nearby point")
+	_key(KEY_S)
+	_steer(east)
+	await _step(9)
+	check(orders.order == Order.IDLE and unit.velocity.is_zero_approx(), "S stops repeats until a fresh press")
+	_button(player.get_canvas_transform() * east, MOUSE_BUTTON_RIGHT, false)
+	player.position = CENTER
+	_hold(enemy.position)
+	_steer(north)
+	await _step(7)
+	check(orders.order == Order.ATTACK and orders.target == enemy, "holding on an enemy preserves the initial attack")
+	_key(KEY_S)
+	_button(player.get_canvas_transform() * north, MOUSE_BUTTON_RIGHT, false)
+	enemy.queue_free()
+	_hold(east)
+	_key(KEY_Q)
+	_steer(north)
+	await _step(9)
+	check(unit.state_manager.is_selecting_skill() and orders.destination == east, "aiming takes the cursor without aborting the route")
+	_key(KEY_ESCAPE)
+	_button(player.get_canvas_transform() * north, MOUSE_BUTTON_RIGHT, false)
+	_hold(west)
+	game.pause_game()
+	_button(hud, MOUSE_BUTTON_RIGHT, false)
+	game.continue_game()
+	_motion(player.get_canvas_transform() * north)
+	await _step(9)
+	check(orders.destination == west, "release during pause cannot restart steering")
+	_hold(east)
+	root.focus_exited.emit()
+	_motion(player.get_canvas_transform() * west)
+	await _step(9)
+	check(orders.destination == east, "focus loss ends steering")
+	_button(hud, MOUSE_BUTTON_RIGHT, false)
+	_key(KEY_S)
+	_hold(east)
+	_key(KEY_A)
+	_steer(west)
+	await _step(8)
+	check(controls.attack_move_armed and orders.destination == east, "attack move preview takes over steering")
+	_button(hud, MOUSE_BUTTON_RIGHT, false)
+	_key(KEY_S)
+	player.position = Vector2(1120, 2080)
+	_hold(Vector2(1120, 2390))
+	_steer(Vector2(1190, 2410))
+	await _step(9)
+	check(orders.destination == Vector2(1190, 2410) and orders.navigation.path.size() > 1, "held destination can replan around a rock shelf")
+	_button(hud, MOUSE_BUTTON_RIGHT, false)
+	_key(KEY_S)
 	player.position = CENTER
 
 func _attacking() -> void:
@@ -302,8 +413,13 @@ func _layout() -> void:
 	check(controls.mode == PlayerInput.Mode.WASD and orders.order == Order.IDLE and ui.skill_buttons[0].shortcut_label == "1", "pause menu switches layout and cancels orders")
 	game.continue_game()
 	await _step(4)
-	_right(CENTER + Vector2(160, 0))
+	var before := unit.position
+	_hold(CENTER + Vector2(160, 0))
 	check(not player.attack_ready and orders.order == Order.IDLE, "legacy right click shoots immediately")
+	_steer(CENTER + Vector2(205, 60))
+	await _step(9)
+	check(not controls.holding_move and unit.position == before, "holding the legacy shot never starts walking")
+	_button(unit.get_canvas_transform() * (CENTER + Vector2(205, 60)), MOUSE_BUTTON_RIGHT, false)
 	_key(KEY_2)
 	check(unit.state_manager.is_selecting_skill(), "legacy number key selects a skill")
 	_right(CENTER + Vector2.LEFT * 160)
@@ -351,3 +467,16 @@ func _live_camp() -> void:
 		check(not paused and unit.state_manager.skill_manager.get_skill_instance(0) != null, "first choice equips Q and resumes the run")
 		_key(KEY_S)
 		check(unit.commands.order == Order.IDLE, "stop after a level choice")
+		# Do not send motion events. The camera alone changes the ground point.
+		await _step(75)
+		var cursor := Vector2(900, 360)
+		_motion(cursor)
+		_button(cursor, MOUSE_BUTTON_RIGHT, true)
+		var initial := unit.commands.destination
+		await _step(110)
+		check(unit.position.x > initial.x + 40 and unit.commands.destination.x > initial.x + 180, "fixed screen cursor keeps moving past first click as camera follows")
+		_button(cursor, MOUSE_BUTTON_RIGHT, false)
+		var final := unit.commands.destination
+		await _step(12)
+		check(unit.commands.destination == final, "release fixes world destination even as camera moves")
+		_key(KEY_S)

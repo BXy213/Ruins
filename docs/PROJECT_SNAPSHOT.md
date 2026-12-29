@@ -4,11 +4,11 @@
 
 ## Metadata
 
-- Generated: 2026-12-29 03:55:33 UTC
+- Generated: 2026-12-29 05:11:27 UTC
 - Root: `Godot exp`
 - Detected project types: Godot
 - Git branch: `master`
-- Git commit: `b4d9d9d`
+- Git commit: `8da16b4`
 
 ## Important Files
 
@@ -110,16 +110,16 @@
 - `scripts/enemies/SplitterEnemy.gd` - class `SplitterEnemy`; extends `EnemyCharacter`; exports `split_count`, `is_mini_split`; funcs `_init`, `on_death`, `get_ai_description`
 - `scripts/factories/EnemyFactory.gd` - class `EnemyFactory`; extends `RefCounted`
 - `scripts/FloatingLabel.gd` - class `FloatingLabel`; extends `Label`; funcs `_ready`, `_process`, `update_screen_position`, `start_animation`
-- `scripts/GameManager.gd` - extends `Node`; exports `enable_verbose_logs`, `verbose_log_level`; funcs `_enter_tree`, `_ready`, `_on_player_damage_dealt`, `_show_panel`, `pause_game`, `_switch_controls`, `_update_controls_label`, `_on_player_died`
+- `scripts/GameManager.gd` - extends `Node`; exports `start_with_all_skills`, `enable_verbose_logs`, `verbose_log_level`; funcs `_enter_tree`, `_ready`, `_on_player_damage_dealt`, `_show_panel`, `pause_game`, `_switch_controls`, `_update_controls_label`, `_on_player_died`
 - `scripts/HelpMenu.gd` - extends `Control`; funcs `_ready`, `_on_back_button_pressed`
 - `scripts/MainMenu.gd` - extends `Control`; funcs `_ready`, `_on_start_button_pressed`, `_on_help_button_pressed`, `_on_quit_button_pressed`
 - `scripts/player/PlayerCamera.gd` - class `PlayerCamera`; extends `Camera2D`; exports `edge_width`, `edge_speed`; funcs `_ready`, `_notification`, `_stop_gesture`, `follow_player`, `_resume_edges`, `_can_control`, `_input`, `_unhandled_input`
 - `scripts/player/PlayerCharacter.gd` - class `PlayerCharacter`; extends `CharacterBase`; signals `player_leveled_up`; exports `experience`, `level`; funcs `_init`, `_ready`, `_on_control_state`, `_physics_process`, `_draw`, `update_walk_animation`, `update_facing_direction`, `execute_attack`
-- `scripts/player/PlayerCommandController.gd` - class `PlayerCommandController`; extends `RefCounted`; signals `destination_marked`, `notice`; funcs `_init`, `enemy_at`, `stop`, `_cancel_attack`, `move_to`, `attack`, `_on_skill_committed`, `_in_range`
+- `scripts/player/PlayerCommandController.gd` - class `PlayerCommandController`; extends `RefCounted`; signals `destination_marked`, `notice`; funcs `_init`, `enemy_at`, `stop`, `_cancel_attack`, `move_to`, `steer_to`, `attack`, `_on_skill_committed`
 - `scripts/player/PlayerCursor.gd` - class `PlayerCursor`; extends `RefCounted`; funcs `show`
-- `scripts/player/PlayerInput.gd` - class `PlayerInput`; extends `Node`; signals `mode_changed`; funcs `_ready`, `set_mode`, `reset`, `slot_name`, `direction`, `can_act`, `select_skill`, `arm_attack_move`
+- `scripts/player/PlayerInput.gd` - class `PlayerInput`; extends `Node`; signals `mode_changed`; funcs `_ready`, `_notification`, `_end_hold`, `set_mode`, `reset`, `slot_name`, `direction`, `_update_hold`
 - `scripts/player/PlayerMovement.gd` - class `PlayerMovement`; extends `RefCounted`; funcs `step`
-- `scripts/player/PlayerNavigation.gd` - class `PlayerNavigation`; extends `RefCounted`; funcs `_init`, `reset`, `valid_ground`, `can_shoot`, `_clear`, `plan`, `direction`
+- `scripts/player/PlayerNavigation.gd` - class `PlayerNavigation`; extends `RefCounted`; funcs `_init`, `reset`, `valid_ground`, `can_shoot`, `_clear`, `plan`, `_build_route`, `direction`
 - `scripts/player/PlayerOrderView.gd` - class `PlayerOrderView`; extends `Node2D`; funcs `_ready`, `_exit_tree`, `_mark_ground`, `_process`, `_draw`, `_range_circle`, `_draw_route`, `_draw_mark`
 - `scripts/player/PlayerProgression.gd` - class `PlayerProgression`; extends `RefCounted`; signals `leveled_up`; funcs `gain_experience`
 - `scripts/player/PlayerStateManager.gd` - class `PlayerStateManager`; extends `Node`; signals `state_changed`, `skill_committed`, `skill_selected`, `skill_deselected`, `skill_cast_requested`; funcs `_init`, `_ready`, `_on_skills_changed`, `_on_character_state`, `start_recovery`, `cancel_attack_pose`, `_finish_release`, `transition_to_state`

@@ -3,3 +3,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/GameScene.tscn" id="1"]
 
 [node name="WorldTestScene" instance=ExtResource("1")]
+
+[node name="GameManager" parent="." index="6"]
+start_with_all_skills = false

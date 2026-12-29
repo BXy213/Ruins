@@ -48,34 +48,41 @@ func _clear(origin: Vector2, point: Vector2) -> bool:
 	return _player.get_world_2d().direct_space_state.cast_motion(_body)[0] >= 1.0
 
 func plan(point: Vector2, chasing := false) -> bool:
+	# Keep the last good path when a held pointer crosses a rock or map border.
+	var route := _build_route(point, chasing)
+	if route.is_empty():
+		return false
 	reset()
+	path = route
+	return true
+
+func _build_route(point: Vector2, chasing: bool) -> PackedVector2Array:
 	var origin := _player.global_position
 	var exact := valid_ground(point)
 	if not exact and not chasing:
-		return false
+		return PackedVector2Array()
 	if exact and _clear(origin, point):
-		path.append(point)
-		return true
+		return PackedVector2Array([point])
 	if not _world or not _world.initialized:
-		return false
+		return PackedVector2Array()
 	var grid: PackedVector2Array = _world.find_navigation_path(origin, point)
 	if grid.is_empty():
-		return false
+		return PackedVector2Array()
 	if exact:
 		grid.append(point)
 	# Skip grid centers whenever the full character fits through the shortcut.
+	var route := PackedVector2Array()
 	var first := 0
 	while first < grid.size():
 		var last := grid.size() - 1
 		while last >= first and not _clear(origin, grid[last]):
 			last -= 1
 		if last < first:
-			reset()
-			return false
+			return PackedVector2Array()
 		origin = grid[last]
-		path.append(origin)
+		route.append(origin)
 		first = last + 1
-	return not path.is_empty()
+	return route
 
 ## Return a speed fraction on the last step so fast units do not overshoot.
 func direction(delta: float) -> Vector2:

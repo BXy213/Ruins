@@ -76,7 +76,7 @@ text = "游戏目标"
 [node name="GameplayDesc" type="Label" parent="ScrollContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "• 击杀敌人和清理营地获得经验，升级时可选择新技能。
+text = "• 击杀敌人和清理营地获得经验。升级时可选新技能，技能学满后仍会提升生命和法力。
 • 自由探索、撤退或绕路，消灭王庭的全部敌人和增援即可获胜。"
 autowrap_mode = 3
 
@@ -92,7 +92,8 @@ text = "鼠标操作"
 [node name="MovementDesc" type="Label" parent="ScrollContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "• 右键地面移动，右键敌人自动接近并连续攻击。左键敌人查看属性。
+text = "• 右键点地移动，按住右键跟随鼠标转向，松开后走到最后的落点。
+• 右键敌人自动接近并连续攻击。左键敌人查看属性。
 • 按 A 后左键点地，沿途自动攻击。按 S 停止。
 • 按住中键拖动画面，或将鼠标移到窗口边缘或外侧滚屏。按空格回到角色并恢复跟随。
 • 普攻发射后就能走位。提前移动会取消这次出手。

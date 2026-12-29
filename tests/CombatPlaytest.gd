@@ -5,7 +5,7 @@ const CAMPS := ["crossroads", "west_ruins", "elite_pass", "boss_court"]
 var camp_index := 0
 
 func _enter_tree() -> void:
-	$Player/SkillManager.initial_skills.assign(SkillRegistry.get_skill_ids())
+	$GameManager.start_with_all_skills = true
 
 func _ready() -> void:
 	while not $WorldManager.initialized:

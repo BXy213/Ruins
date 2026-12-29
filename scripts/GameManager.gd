@@ -1,5 +1,7 @@
 ﻿extends Node
 
+## 开局解锁全部技能，按 B 调配。关闭后按原有初始技能和升级选技规则开局。
+@export var start_with_all_skills := false
 @export var enable_verbose_logs := false
 @export_enum("debug", "info", "warning", "error") var verbose_log_level := "debug"
 
@@ -17,6 +19,9 @@ var victory := false
 
 func _enter_tree() -> void:
 	DebugLog.configure(enable_verbose_logs, DebugLog.level_from_name(verbose_log_level))
+	# Set the starting list before SkillManager and the HUD run their _ready methods.
+	if start_with_all_skills:
+		$"../Player/SkillManager".initial_skills = SkillRegistry.get_skill_ids()
 
 func _ready() -> void:
 	panel.theme = UIStyleFactory.meadow_theme()

@@ -286,6 +286,7 @@ text = "返回主菜单"
 
 [node name="GameManager" type="Node" parent="."]
 script = ExtResource("5_game_manager")
+start_with_all_skills = true
 
 [connection signal="pressed" from="UI/UIManager/PauseButton" to="GameManager" method="pause_game"]
 [connection signal="pressed" from="UI/RunPanel/Center/Panel/Content/Actions/Continue" to="GameManager" method="continue_game"]

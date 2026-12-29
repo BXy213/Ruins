@@ -38,6 +38,7 @@ func _run() -> void:
 	player.max_health = 100000
 	player.health = 100000
 	check(world.initialized, "world initializes")
+	check(not game.start_with_all_skills and skills.owned_skills.is_empty(), "world test keeps the progression start")
 	check(world.encounters.size() == 6, "six authored encounters")
 	check(scene.get_node("WorldManager/WorldMap/Terrain").get_child_count() >= 9, "nine terrain chunks")
 	check(player.global_position == WorldLayout.SPAWN, "safe spawn")
@@ -471,3 +472,28 @@ func _test_menu() -> void:
 	current_scene.get_node("VBoxContainer/StartButton").pressed.emit()
 	await frames(8)
 	check(current_scene.get_node("WorldManager").initialized, "menu starts the open world")
+	game = current_scene.get_node("GameManager")
+	player = current_scene.get_node("Player")
+	skills = player.get_node("SkillManager")
+	check(player.level == 1 and player.position == WorldLayout.SPAWN, "menu preserves level and camp spawn")
+	if not game.start_with_all_skills:
+		check(skills.owned_skills.is_empty(), "menu respects the progression setting")
+		return
+	var ids := SkillRegistry.get_skill_ids()
+	check(skills.owned_skills.keys() == ids, "menu unlocks the entire registry")
+	var ui: Node = current_scene.get_node("UI/UIManager")
+	for i in range(4):
+		var skill: SkillBase = skills.get_skill_instance(i)
+		check(skill != null and skill.skill_id == ids[i] and ui.skill_buttons[i].skill == skill, "starting skill and HUD slot %d agree" % i)
+	ui._toggle_skill_swap()
+	check(ui.library.get_child_count() == ids.size(), "all starting skills are available for swapping")
+	ui._toggle_skill_swap()
+	var hp: int = player.max_health
+	var mp: int = player.max_mana
+	player.gain_experience(player.EXPERIENCE_PER_LEVEL)
+	await frames()
+	check(not paused and game.pending_choices == 0 and player.max_health == hp + 20 and player.max_mana == mp + 15, "full start keeps growth without a skill prompt")
+	game.restart_game()
+	await frames(8)
+	skills = current_scene.get_node("Player/SkillManager")
+	check(current_scene.get_node("Player").level == 1 and skills.owned_skills.keys() == ids, "restart reloads the full starting library")

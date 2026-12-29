@@ -58,7 +58,8 @@ func _process(delta: float) -> void:
 	elif controls.attack_move_armed:
 		cursor.show(Cursor.AIM if commands.navigation.valid_ground(point) else Cursor.BLOCKED)
 	else:
-		hovered = commands.enemy_at(point)
+		if not controls.holding_move:
+			hovered = commands.enemy_at(point)
 		if hovered:
 			cursor.show(Cursor.SWORD)
 		else:
@@ -105,7 +106,7 @@ func _draw_route() -> void:
 		previous = end
 
 func _draw_mark() -> void:
-	var at := to_local(_mark)
+	var at := to_local(commands.destination if _valid else _mark)
 	if not _valid:
 		if _age < 0.5:
 			for sign_x in [-1, 1]:

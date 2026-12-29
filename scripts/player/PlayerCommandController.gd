@@ -71,6 +71,16 @@ func move_to(point: Vector2, aggressive := false) -> void:
 		return
 	order = Order.ATTACK_MOVE if aggressive else Order.MOVE
 
+## Refresh a ground order without cancelling the walk or replaying click feedback.
+## A held button can steer again after reaching its previous destination.
+func steer_to(point: Vector2) -> void:
+	if order not in [Order.MOVE, Order.IDLE] or not navigation.plan(point):
+		return
+	destination = point
+	if order == Order.IDLE:
+		order = Order.MOVE
+		destination_marked.emit(point, true, false)
+
 func attack(unit: EnemyCharacter) -> void:
 	if not available(unit) or (order == Order.ATTACK and target == unit):
 		return
