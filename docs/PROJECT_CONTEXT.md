@@ -8,7 +8,7 @@ Godot 4.7.1, GDScript, 2D open-map combat prototype. The open map and XP-based s
 
 The 晴风草甸 map in 边境遗迹 spans 3840x3072 world units with nine resident 1280x1024 chunks, six authored encounter points, safe southwest spawn, southern/eastern route, central route and western ruins detour. There are no room transitions or combat-locked corridors.
 
-Direction: an open-map roguelike with MOBA-style combat, free route choice and XP-driven builds. The prototype still uses WASD, right-click attacks and slots 1-4. Difficulty and route pressure need playtesting.
+Direction: an open-map roguelike with MOBA-style combat, free route choice and XP-driven builds. The default layout uses mouse orders and QWER. The pause menu switches to the original WASD layout for comparison. Difficulty and route pressure need playtesting.
 
 ## Entrypoints And Runtime Flow
 
@@ -32,7 +32,7 @@ Direction: an open-map roguelike with MOBA-style combat, free route choice and X
 - `EncounterSpawnGroup.gd`: typed Resource for group ID, factory type or custom PackedScene, count, offsets, spread and health/damage multipliers.
 - `EncounterPoint.gd`: unique placed identity and DORMANT/ACTIVE/LEASHING/RESETTING/CLEARED state machine; owns enemy membership and pending summons.
 - `WorldState.gd`: in-memory per-run discovery, dead member IDs, clear flags and a per-member XP ledger. No disk save or streaming restore API.
-- `WorldHUD.gd`: world-coordinate minimap, discovered chunks, encounter threat/state, final objective and player position.
+- `WorldHUD.gd`: world-coordinate minimap, discovered chunks, encounter threat/state, final objective and player position. In free view the minimap also tracks the visible camera rectangle and shows the Space shortcut. Encounter activation and discovery always use the player.
 
 Configuration lives in `resources/encounters/*.tres`; point placement lives in `Scenes/world/WorldMap.tscn`. Copying a template should not require controller edits. `encounter_id` is unique per placed point, separate from its reusable config. Member IDs are `group_id/index`; summons/splits have deterministic child IDs.
 
@@ -50,8 +50,16 @@ Configuration lives in `resources/encounters/*.tres`; point placement lives in `
 ### Player and controls
 
 - `scripts/player/PlayerCharacter.gd` coordinates the player and launches basic attacks. `PlayerMovement.gd` drives the body. `PlayerVisual.gd` handles the foot ring, walk, recoil, buff art, level pulse and death tint. The four rows in `art/traveler_walk.png` face down, left, up and right, each with four poses. Sprite scale is independent of the player collision box.
-- `PlayerInput.gd` samples WASD and handles world clicks in `_unhandled_input` after GUI controls. Keep the full-screen UIManager mouse filter on Ignore. WorldHUD accepts clicks only in the two visible panels. Slots and keys share the same action gate. Opening the library clears targeting and blocks combat input while allowing movement. Escape cancels targeting, closes the library or pauses in that order. Right click cancels selection before it can start an attack.
-- `PlayerStateManager.gd` owns selection and the 0.30 s basic attack release. Walking remains possible during release. Stun and death abort recovery and targeting. Silence and removing a selected skill also cancel targeting. Death stops the attack cooldown timer. WorldManager listens for `character_respawned` to place the player at camp.
+- `PlayerInput.gd` routes world clicks after GUI handling in `_unhandled_input`. Keep UIManager on Ignore and WorldHUD limited to its two visible panels. `GameManager.gd` offers a layout switch only on the ordinary pause panel. The choice is held in memory for this session. A switch clears outstanding orders and previews without refreshing cooldowns.
+- `PlayerCamera.gd` on Player/Camera2D starts in smooth follow in both layouts. Drag the world with the middle button or scroll at the edges and outside the focused window to park the view independently of the player. The Inspector exposes `edge_width` and `edge_speed`. WorldManager sets map limits. Camera2D.offset is reserved for combat shake.
+- Space restores follow before a focused HUD button can consume it. If the pointer is at the edge, bring it inward to re-enable scrolling. Panning and recentering preserve orders and skill selection. Pause, focus loss and the skill library stop camera gestures. Respawn and F6 practice travel restore follow.
+- In mouse mode, right-click terrain to walk or a targetable enemy to approach and keep shooting it. Click another enemy to retarget. Left-click inspects independently. Left-click empty ground clears inspection. A then left-click confirms attack move. S stops. Q/W/E/R and the HUD slots share cast selection. For aimed skills, left-click confirms and right-click cancels and issues the clicked order immediately. Escape dismisses a preview while preserving the underlying order, then closes the library or pauses. B manages skills.
+- The alternate layout uses WASD movement, right-click single shots and 1–4 skills. While aiming, right-click only cancels. Neither layout sends GUI clicks to the world. Opening the library clears mouse orders and previews, blocks combat input and leaves WASD movement available.
+- `PlayerCommandController.gd` maintains one order per actor. Direct attack pursues for at most 640 units of travel and stops on loss, return or death. Attack move acquires the nearest target in range with a clear shot and resumes the original path after combat. It never chases enemies out of range. AI, enemy targeting and projectile collision rules are shared across layouts.
+- `PlayerNavigation.gd` checks the character shape for direct movement, uses WorldManager's grid for detours, smooths clear segments, then finishes at the requested world point. Invalid or stalled routes stop with feedback. Shot clearance uses the basic projectile radius. Recheck this query if changing the projectile collider. Pursuit refreshes a moving destination at 0.22 s intervals.
+- Mouse attacks have a cancellable 0.16 s windup and sample the target again at release. Only release launches a straight shot and starts the 0.8 s cooldown. The next windup may overlap the last part of cooldown. `PlayerStateManager.gd` owns the 0.30 s recovery pose and skill selection. New movement can interrupt recovery without cancelling an airborne shot or resetting cooldown. Committed skills interrupt windup but keep the current order unless they displaced the caster, as with blink.
+- Stun, death and practice travel clear orders and targeting. Pause freezes movement, attack progress and cooldowns. Silence or unequipping a selected skill cancels its preview. Death stops the attack cooldown timer. WorldManager listens for `character_respawned` to place the player at camp.
+- `PlayerOrderView.gd` draws the route, destination, invalid ground, attack range, windup, cooldown and target markers outside the enemy status ring. `PlayerCursor.gd` uses four 32px SVGs under `art/cursors/` and restores the default arrow on GUI, pause and exit. `scripts/ui/PlayerCommandHUD.gd` owns the order hints, action buttons and live enemy inspection. The library and skill strip display the current layout's keys.
 - `PlayerProgression.gd` carries overflow XP, applies stat growth and refills, and signals each earned level. PlayerCharacter forwards `player_leveled_up` to GameManager for queued choices.
 
 ### Enemies
@@ -109,6 +117,10 @@ godot --headless --editor --path . --import --quit
 godot --headless --path . --script tests/world_integration.gd
 godot --headless --path . --script tests/combat.gd --fixed-fps 60
 godot --headless --path . --script tests/character_contract.gd --fixed-fps 60
+godot --headless --path . --script tests/orders.gd --fixed-fps 60
+godot --headless --path . --script tests/camera.gd --fixed-fps 60
+godot --path . --script tests/camera.gd --fixed-fps 60 --resolution 1280x720
+godot --path . --script tests/orders.gd --fixed-fps 60 --resolution 1280x720
 godot --headless --path . --script tests/enemy_contract.gd --fixed-fps 60
 godot --headless --path . --script tests/skill_contract.gd --fixed-fps 60
 godot --path . --script tests/combat.gd --fixed-fps 60 --resolution 1280x720
@@ -126,7 +138,11 @@ The separate combat suite runs 36 checks at 60 ticks per second. It covers strik
 
 The combat suites use `tests/CombatArena.gd`. `tests/enemy_contract.gd` runs 57 checks covering profiles, node setup, stat isolation, interruption, same-frame duplicate input, one-shot detonation, healing, instant fire and audio cleanup.
 
-`tests/character_contract.gd` runs 80 checks covering buff profiles, stacking, removal, pauses, damage credit, caster lifetime, counters, real HUD and ground clicks, attack recovery, control priority, respawn and multi-level growth.
+`tests/orders.gd` runs 60 checks with real key and mouse events. It covers cursor resources, pathing around rock shelves, inspection, pursuit, timing, interruptions, attack move, skill transitions and switching layouts. The last scenario uses a fresh normal run, following camera and active enemies to reach the first skill choice via mouse orders. Rendered stills go to ignored `.godot/world-qa/orders/`.
+
+`tests/camera.gd` runs 34 checks covering drag, edge and outside scrolling, map limits, minimap framing, orders and targeting while detached, Space, interruption and respawn, WASD and practice travel. Rendered stills go to ignored `.godot/world-qa/camera/`.
+
+`tests/character_contract.gd` uses the original WASD layout for its input regression and runs 80 checks covering buff profiles, stacking, removal, pauses, damage credit, caster lifetime, counters, real HUD and ground clicks, attack recovery, control priority, respawn and multi-level growth.
 
 `tests/skill_contract.gd` runs 107 checks covering catalog and projectile bindings, input and direct casts, target selection and cancellation, mana, cooldowns, pauses, cover, piercing, repeated contact and projectile lifetime.
 

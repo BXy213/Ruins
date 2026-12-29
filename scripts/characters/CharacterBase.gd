@@ -141,6 +141,9 @@ func perform_attack(target_position: Vector2, target: Node = null) -> bool:
 func execute_attack(_target_position: Vector2, _target: Node = null) -> void:
 	pass
 
+func attack_cooldown_left() -> float:
+	return 0.0 if attack_ready else _cooldown.time_left
+
 func start_attack_cooldown() -> void:
 	if attack_cooldown > 0:
 		attack_ready = false

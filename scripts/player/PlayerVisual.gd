@@ -48,6 +48,12 @@ func update_facing_direction(direction: Vector2) -> void:
 	else:
 		facing = Facing.UP if direction.y < 0 else Facing.DOWN
 
+func attack_pose(direction: Vector2, progress: float) -> void:
+	sprite.rotation = -direction.x * progress * 0.13
+	if progress > 0:
+		update_facing_direction(direction)
+		update_walk_animation(0.0, Vector2.ZERO)
+
 func show_release(direction: Vector2) -> void:
 	if direction.is_zero_approx():
 		return
@@ -82,6 +88,7 @@ func show_death() -> void:
 	if _level_up:
 		_level_up.kill()
 	sprite.scale = _rest_scale
+	sprite.rotation = 0.0
 	sprite.offset = Vector2.ZERO
 	sprite.self_modulate = Color.WHITE
 	update_walk_animation(0, Vector2.ZERO)

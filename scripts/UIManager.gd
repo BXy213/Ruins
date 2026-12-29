@@ -27,6 +27,8 @@ func _ready() -> void:
 	for i in range(skill_buttons.size()):
 		skill_buttons[i].pressed.connect(_on_skill_button_pressed.bind(i))
 	skill_manager.skills_changed.connect(_on_skills_changed)
+	player.controls.mode_changed.connect(_on_skills_changed)
+	add_child(PlayerCommandHUD.new(player))
 	create_skill_swap_ui()
 	world_hud.world = $"../../WorldManager"
 	world_hud.name = "WorldHUD"
@@ -40,7 +42,7 @@ func _input(event: InputEvent) -> void:
 		return
 	match event.keycode:
 		KEY_ESCAPE:
-			if player.state_manager.handle_escape_key():
+			if player.controls.cancel_preview():
 				get_viewport().set_input_as_handled()
 				return
 			if skill_swap_panel.visible:
@@ -69,7 +71,7 @@ func _on_skill_button_pressed(slot: int) -> void:
 
 func _on_skills_changed() -> void:
 	for i in range(skill_buttons.size()):
-		skill_buttons[i].set_skill(skill_manager.get_skill_instance(i))
+		skill_buttons[i].set_skill(skill_manager.get_skill_instance(i), player.controls.slot_name(i))
 	update_skill_ui()
 	if skill_swap_panel.visible:
 		refresh_skill_swap_panel()
@@ -154,7 +156,7 @@ func refresh_skill_swap_panel() -> void:
 		slots.add_child(row)
 		var label := Label.new()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.text = "%d. %s" % [i + 1, skill.skill_name if skill else "空技能槽"]
+		label.text = "%s. %s" % [player.controls.slot_name(i), skill.skill_name if skill else "空技能槽"]
 		row.add_child(label)
 		if skill:
 			label.text += "\n%d MP    %.1f 秒冷却" % [skill.mana_cost, skill.cooldown]

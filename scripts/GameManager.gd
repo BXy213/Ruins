@@ -24,6 +24,7 @@ func _ready() -> void:
 	style.set_content_margin_all(24)
 	content.get_parent().add_theme_stylebox_override("panel", style)
 	UIStyleFactory.primary(actions.get_node("Continue"))
+	content.get_node("ControlMode").pressed.connect(_switch_controls)
 	player.player_leveled_up.connect(_on_level_up)
 	player.damage_dealt.connect(_on_player_damage_dealt)
 	player.character_died.connect(_on_player_died)
@@ -39,12 +40,24 @@ func _show_panel(title: String, message: String, choosing := false) -> void:
 	content.get_node("Message").text = message
 	actions.visible = not choosing
 	actions.get_node("Continue").visible = not victory
+	content.get_node("ControlMode").hide()
 	choices.visible = choosing
 	panel.show()
 
 func pause_game() -> void:
 	if not get_tree().paused:
 		_show_panel("游戏暂停", "等级 %d    击杀 %d" % [player.level, world.enemies_killed])
+		content.get_node("ControlMode").show()
+		_update_controls_label()
+
+func _switch_controls() -> void:
+	var next := PlayerInput.Mode.WASD if player.controls.mode == PlayerInput.Mode.MOBA else PlayerInput.Mode.MOBA
+	player.controls.set_mode(next, true)
+	_update_controls_label()
+
+func _update_controls_label() -> void:
+	var moba: bool = player.controls.mode == PlayerInput.Mode.MOBA
+	content.get_node("ControlMode").text = "当前  鼠标 + QWER     切换为 WASD" if moba else "当前  WASD + 1234     切换为鼠标操作"
 
 func _on_player_died(_player: CharacterBase) -> void:
 	if not victory:

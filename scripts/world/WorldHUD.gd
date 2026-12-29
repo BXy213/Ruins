@@ -2,6 +2,8 @@ extends Control
 
 const Layout = preload("res://scripts/world/WorldLayout.gd")
 var world: Node
+var map_title := Label.new()
+var view_rect := Rect2()
 var title: Label
 var status: Label
 const MAP_RECT := Rect2(26, 52, 180, 144)
@@ -13,7 +15,6 @@ var frame := UIStyleFactory.frame()
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var map_title := Label.new()
 	map_title.position = Vector2(26, 22)
 	map_title.text = "晴风草甸"
 	map_title.add_theme_font_size_override("font_size", 16)
@@ -31,6 +32,17 @@ func _ready() -> void:
 	status.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	status.position = Vector2(size.x - 366, 50)
 	status.size = Vector2(221, 28)
+
+func _process(_delta: float) -> void:
+	# Keep the frame in sync with panning between the slower encounter updates.
+	var rect := Rect2()
+	if world and world.camera and world.camera.is_current() and world.camera.top_level:
+		var area := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+		rect = Rect2(map_position(area.position), area.size / Layout.MAP_SIZE * MAP_RECT.size).intersection(MAP_RECT)
+	if rect != view_rect:
+		view_rect = rect
+		map_title.text = "自由镜头 · 空格跟随" if view_rect.has_area() else "晴风草甸"
+		queue_redraw()
 
 func refresh() -> void:
 	if not is_instance_valid(world) or not world.initialized:
@@ -88,6 +100,10 @@ func _draw() -> void:
 		if point.config.is_final_objective:
 			draw_arc(p, 8, 0, TAU, 20, color, 2, true)
 	draw_circle(map_position(Layout.SPAWN), 4, UIStyleFactory.JADE)
+	if view_rect.has_area():
+		draw_rect(view_rect, Color("fffcec22"))
+		draw_rect(view_rect, UIStyleFactory.INK, false, 3.0)
+		draw_rect(view_rect, Color("fffced"), false, 1.5)
 	var pos := map_position(world.player.global_position)
 	draw_circle(pos, 6, UIStyleFactory.INK)
 	draw_circle(pos, 4.5, Color.WHITE)

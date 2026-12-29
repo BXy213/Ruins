@@ -87,15 +87,16 @@ layout_mode = 2
 [node name="MovementTitle" type="Label" parent="ScrollContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "基础操作"
+text = "鼠标操作"
 
 [node name="MovementDesc" type="Label" parent="ScrollContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "• WASD - 移动角色探索地图
-• 鼠标右键 - 释放普攻
-• ESC - 取消瞄准、关闭技能调配或暂停游戏
-• B键 - 打开/关闭技能调配界面"
+text = "• 右键地面移动，右键敌人自动接近并连续攻击。左键敌人查看属性。
+• 按 A 后左键点地，沿途自动攻击。按 S 停止。
+• 按住中键拖动画面，或将鼠标移到窗口边缘或外侧滚屏。按空格回到角色并恢复跟随。
+• 普攻发射后就能走位。提前移动会取消这次出手。
+• Esc 取消瞄准、关闭技能调配或暂停。暂停时可以切换操作方式。"
 autowrap_mode = 3
 
 [node name="Spacer2" type="Control" parent="ScrollContainer/VBoxContainer"]
@@ -110,10 +111,10 @@ text = "技能释放"
 [node name="SkillDesc" type="Label" parent="ScrollContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "• 1/2/3/4 - 选择对应位置的技能
-• 鼠标左键 - 释放已选择的技能
-• 鼠标右键 - 取消技能选择
-• 技能调配面板可查看、装备和卸下已学的技能。"
+text = "• Q / W / E / R 或点击技能栏。自身技能直接释放，瞄准后左键施放。
+• 右键取消瞄准并移动或攻击。按 B 管理已学技能。
+• 切换为键盘操作后，用 WASD 移动，右键单次普攻。
+• WASD 模式用 1 / 2 / 3 / 4 选技能，瞄准时右键仅取消。"
 autowrap_mode = 3
 
 [node name="SpacerBottom" type="Control" parent="ScrollContainer/VBoxContainer"]

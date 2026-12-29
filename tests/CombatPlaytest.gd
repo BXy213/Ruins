@@ -26,5 +26,6 @@ func _place_player() -> void:
 	var position_in_camp: Vector2 = $WorldManager.find_spawn_position(camp.global_position + offset, camp.global_position)
 	if not position_in_camp.is_finite():
 		return
+	$Player.controls.reset()
 	$Player.global_position = position_in_camp
-	$Player/Camera2D.reset_smoothing()
+	$Player/Camera2D.follow_player()

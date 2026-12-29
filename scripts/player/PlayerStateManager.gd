@@ -5,6 +5,7 @@ extends Node
 enum PlayerState { IDLE, SKILL_SELECTED, SKILL_TARGETING, SKILL_CASTING }
 
 signal state_changed(old_state: PlayerState, new_state: PlayerState)
+signal skill_committed(displaced: bool)
 signal skill_selected(skill: SkillBase, slot: int)
 signal skill_deselected(skill: SkillBase)
 signal skill_cast_requested(skill: SkillBase, target_position: Vector2, target_node: Node)
@@ -35,12 +36,16 @@ func _on_skills_changed() -> void:
 		cancel_skill_selection()
 
 func _on_character_state(_old: CharacterBase.CharacterState, next: CharacterBase.CharacterState) -> void:
-	match next:
-		CharacterBase.CharacterState.ATTACKING:
-			_release.start(0.3)
-		CharacterBase.CharacterState.STUNNED, CharacterBase.CharacterState.DEAD:
-			_release.stop()
-			cancel_skill_selection()
+	if next in [CharacterBase.CharacterState.STUNNED, CharacterBase.CharacterState.DEAD]:
+		_release.stop()
+		cancel_skill_selection()
+
+func start_recovery() -> void:
+	_release.start(0.30)
+
+func cancel_attack_pose() -> void:
+	_release.stop()
+	_finish_release()
 
 func _finish_release() -> void:
 	if player.current_state == CharacterBase.CharacterState.ATTACKING:
@@ -82,8 +87,10 @@ func _cast(position: Vector2, target: Node = null) -> bool:
 	var skill := selected_skill
 	transition_to_state(PlayerState.SKILL_CASTING)
 	skill_cast_requested.emit(skill, position, target)
+	var origin := player.global_position
 	var success := skill.cast_skill(position, target)
 	if success:
+		skill_committed.emit(not origin.is_equal_approx(player.global_position))
 		_finish_if_current.call_deferred(skill)
 	else:
 		cancel_skill_selection()

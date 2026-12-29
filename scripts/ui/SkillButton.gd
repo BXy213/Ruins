@@ -5,13 +5,15 @@ var glyph: Texture2D
 var remaining := 0.0
 var affordable := false
 var selected := false
+var shortcut_label := ""
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	disabled = true
 
-func set_skill(value: SkillBase) -> void:
+func set_skill(value: SkillBase, key: String) -> void:
 	skill = value
+	shortcut_label = key
 	glyph = UIStyleFactory.skill_icon(skill.skill_id) if skill else null
 	tooltip_text = skill.description if skill else "升级后可学习技能"
 	queue_redraw()
@@ -34,7 +36,7 @@ func _draw() -> void:
 	if selected:
 		draw_rect(Rect2(Vector2(4, 4), size - Vector2(8, 8)), UIStyleFactory.JADE, false, 3)
 	draw_circle(Vector2(17, 17), 11, ink)
-	draw_string(font, Vector2(6, 22), str(get_index() + 1), HORIZONTAL_ALIGNMENT_CENTER, 22, 14, UIStyleFactory.PAPER)
+	draw_string(font, Vector2(6, 22), shortcut_label, HORIZONTAL_ALIGNMENT_CENTER, 22, 14, UIStyleFactory.PAPER)
 	if not skill:
 		var mid := size * .5
 		for i in range(4):

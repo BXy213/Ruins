@@ -211,6 +211,8 @@ func _click(button: Button) -> void:
 
 func _input_routing() -> void:
 	scene.get_node("UI").show()
+	# This suite keeps the original controls as a regression baseline.
+	player.controls.set_mode(PlayerInput.Mode.WASD)
 	player.input_enabled = true
 	player.mana = 100
 	var meteor := _spell("meteor")

@@ -12,6 +12,7 @@ var world_state := StateData.new()
 var encounters: Array[EncounterPoint] = []
 var navigation := AStarGrid2D.new()
 var player: Node2D
+var camera: PlayerCamera
 var initialized := false
 var update_elapsed := 0.0
 
@@ -34,14 +35,13 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group(Constants.GROUP_PLAYERS)
 	if player:
 		player.character_respawned.connect(respawn_player.unbind(1))
-		respawn_player()
-		var camera := player.get_node_or_null("Camera2D") as Camera2D
+		camera = player.get_node_or_null("Camera2D") as PlayerCamera
 		if camera:
 			camera.limit_left = 0
 			camera.limit_top = 0
 			camera.limit_right = int(Layout.MAP_SIZE.x)
 			camera.limit_bottom = int(Layout.MAP_SIZE.y)
-			camera.reset_smoothing()
+		respawn_player()
 	initialized = true
 
 func _physics_process(delta: float) -> void:
@@ -59,6 +59,8 @@ func _physics_process(delta: float) -> void:
 func respawn_player() -> void:
 	if is_instance_valid(player):
 		player.global_position = Layout.SPAWN
+		if camera:
+			camera.follow_player()
 
 func build_navigation() -> void:
 	navigation.region = Rect2i(0, 0, int(Layout.MAP_SIZE.x) / Layout.CELL_SIZE, int(Layout.MAP_SIZE.y) / Layout.CELL_SIZE)

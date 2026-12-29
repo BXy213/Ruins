@@ -7,14 +7,14 @@ signal player_leveled_up(new_level: int)
 var progression := PlayerProgression.new()
 var movement := PlayerMovement.new()
 var visual := PlayerVisual.new()
+var commands: PlayerCommandController
 var controls: PlayerInput
 var state_manager: PlayerStateManager
 var input_enabled := true:
 	set(value):
 		input_enabled = value
-		if not value and state_manager:
-			state_manager.cancel_skill_selection()
-			velocity = Vector2.ZERO
+		if not value and controls:
+			controls.reset()
 
 @export var experience: int:
 	get: return progression.experience
@@ -40,12 +40,24 @@ func _ready() -> void:
 	state_manager = PlayerStateManager.new(self)
 	state_manager.name = GameConstants.NODE_STATE_MANAGER
 	add_child(state_manager)
+	commands = PlayerCommandController.new(self)
 	controls = PlayerInput.new()
 	controls.name = "PlayerInput"
 	add_child(controls)
+	add_child(PlayerOrderView.new())
+	state_changed.connect(_on_control_state)
+
+func _on_control_state(_old: CharacterState, next: CharacterState) -> void:
+	if next in [CharacterState.DEAD, CharacterState.STUNNED]:
+		controls.reset()
+		visual.update_walk_animation(0, Vector2.ZERO)
 
 func _physics_process(delta: float) -> void:
-	movement.step(self, controls.direction(), delta)
+	movement.step(self, controls.direction(delta), delta)
+	if commands.windup > 0:
+		visual.attack_pose(global_position.direction_to(commands.target.global_position), commands.windup / commands.WINDUP)
+	elif player_sprite.rotation != 0.0:
+		visual.attack_pose(Vector2.ZERO, 0.0)
 
 func _draw() -> void:
 	visual.draw_ring()
@@ -57,6 +69,7 @@ func update_facing_direction(direction: Vector2) -> void:
 	visual.update_facing_direction(direction)
 
 func execute_attack(target_position: Vector2, _target: Node = null) -> void:
+	state_manager.start_recovery()
 	create_basic_attack_projectile(target_position)
 
 func create_basic_attack_projectile(target_pos: Vector2) -> void:
