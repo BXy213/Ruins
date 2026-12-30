@@ -16,6 +16,7 @@ class TestExplorationRules extends ExplorationRules:
 		return false
 
 func _initialize() -> void:
+	RunSave.path = "user://integration_%d.save" % OS.get_process_id()
 	_run.call_deferred()
 
 func check(condition: bool, message: String) -> void:
@@ -143,6 +144,7 @@ func _run() -> void:
 	await _test_exhausted_library()
 	await _test_exploration()
 	await _test_menu()
+	RunSave.clear()
 	print("WORLD_TEST_RESULT checks=%d failures=%d" % [checks, failures])
 	current_scene.queue_free()
 	await frames(3)

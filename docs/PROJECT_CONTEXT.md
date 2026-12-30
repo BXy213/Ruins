@@ -12,7 +12,7 @@ Direction: an open-map roguelike with MOBA-style combat, free route choice and X
 
 ## Entrypoints And Runtime Flow
 
-- `project.godot` starts `Scenes/MainScene.tscn`; Start loads `Scenes/GameScene.tscn`.
+- `project.godot` starts `Scenes/MainScene.tscn`. Start and Resume both launch `Scenes/GameScene.tscn` through `RunSession`. The menu asks before replacing a save.
 - The main menu uses a transparent stone wordmark in `VBoxContainer/Title` (TextureRect). Its default texture is `art/ruins_title_en.png` (Ruins). Assign `art/ruins_title_zh.png` (边境遗迹) to the same Texture property for the Chinese variant. Both images use a 3:1 aspect ratio.
 - F5 starts via the menu. In `Scenes/GameScene.tscn`, select GameManager and toggle **Start With All Skills** (`start_with_all_skills`). It is enabled for testing. Save and start a new run to apply changes. This scene setting also applies to exported builds. Disable it for the normal progression start.
 - When enabled, GameManager supplies the full registry to SkillManager before the HUD initializes. All 18 skills are learned at level 1 at the safe camp. The first four registry entries (fireball, ice spike, heal, meteor) fill the slots. Use B to swap. Level-ups still grant stats and refills, with no choices when all skills are known.
@@ -21,8 +21,16 @@ Direction: an open-map roguelike with MOBA-style combat, free route choice and X
 - GameScene composes Player, WorldManager/WorldMap, CombatFeedback, CombatEffects, SkillIndicator, UI/UIManager and GameManager.
 - WorldMap builds authored terrain in the editor and at runtime. WorldManager builds AStarGrid2D navigation, registers placed encounters, assigns the safe spawn and whole-map camera bounds.
 - WorldManager ticks encounter activation/discovery at 10 Hz. Enemy movement is still physics-driven.
-- GameManager shares `UI/RunPanel` between pause, death, level-up choices and victory. Continue after death respawns at the safe camp and retains progress. Restart reloads the scene and clears the run. There is no permadeath yet.
-- Clearing the final encounter, including all summons, splits and pending spawns, wins immediately. Victory takes priority over any level-up choices from the same frame.
+- GameManager shares `UI/RunPanel` between pause, death, level-up choices, floor completion and victory. Direct F6 scenes have no RunSession, use a single map with camp respawn and never write the adventure slot. Restart in practice reloads the fixture.
+
+## Adventure Lifecycle And Checkpoints
+
+- `scripts/run/RunState.gd` owns the phase, ordered floor catalog, current WorldState, character snapshot, skill offer IDs, pending choices, cumulative damage and previous floors' kills. The second floor is a temporary layout test. `Scenes/world/MeadowDepths.tscn` inherits WorldMap and swaps the boss and elite locations. Each map root must be named WorldMap and have Encounters. Give each catalog entry a stable ID. Only the current floor is resumable.
+- `RunSession.launch()` builds the next scene off-tree, installs its map and floor state, then switches via `SceneTree.change_scene_to_node()`. GameManager shares the session's RunState. WorldManager emits `world_ready` after actor placement and camera setup. No singleton or scene instances are required to resume.
+- Clear the court including all summons, splits and pending spawns to finish a floor. The intermediate floor grants queued skill choices before offering the next floor or Save and Return. Advancing creates a fresh WorldState and places the character at the safe spawn. Final victory takes priority over same-frame choices. Solo death and final victory end the adventure and remove its save. The death policy distinguishes revival and a surviving ally, but neither items nor multiplayer are wired up.
+- `PlayerSnapshot.gd` supplies level, residual XP, current/max HP and MP and learned skill IDs before startup. It restores all four equipped slots (including gaps) and basic and learned skill cooldowns after SkillManager creates fresh instances. A resumed build overrides Start With All Skills. Position is checked against terrain and falls back to camp. Temporary effects, orders, camera gestures and projectiles do not transfer.
+- `RunSave.gd` manages one versioned local checkpoint at `user://adventure.save`. It validates the data, writes a temporary file beside the slot and renames it after flushing. Loading disables object decoding. Only catalog IDs can select a map or skill. Invalid data disables Resume. Review the format version when changing the schema or stable IDs.
+- Entering a floor, clearing it, changes to encounters and changes to skills trigger checkpoints. During play, saving waits for encounters to be dormant or cleared, pending spawns to finish, player buffs to expire and enemy shots to disappear. An eligible checkpoint preserves the exact open offer. Combat interruptions revert to the previous checkpoint. In pause, 保存并返回 saves before exiting. Leaving in combat warns that subsequent progress will be lost. Restart and starting over require confirmation while a run exists.
 
 ## World Responsibilities
 
@@ -34,7 +42,7 @@ Direction: an open-map roguelike with MOBA-style combat, free route choice and X
 - `EncounterConfig.gd`: reusable Resource for name, threat, roster, activation/leash/reset radii, reset policy, clear XP and final objective flag.
 - `EncounterSpawnGroup.gd`: typed Resource for group ID, factory type or custom PackedScene, count, offsets, spread and health/damage multipliers.
 - `EncounterPoint.gd`: unique placed identity and DORMANT/ACTIVE/LEASHING/RESETTING/CLEARED state machine; owns enemy membership and pending summons.
-- `WorldState.gd`: in-memory per-run discovery, dead member IDs, clear flags and a per-member XP ledger. No disk save or streaming restore API.
+- `WorldState.gd` stores floor-local discovery, kill count, dead member IDs, clear flags and per-member XP. Surviving dynamic children retain their factory IDs and home positions. NO_RESET records survivor HP. EncounterPoint rebuilds sleeping rosters on activation after load.
 - `WorldHUD.gd`: world-coordinate minimap, discovered chunks, encounter threat/state, final objective and player position. In free view the minimap also tracks the visible camera rectangle and shows the Space shortcut. Encounter activation and discovery always use the player.
 
 Configuration lives in `resources/encounters/*.tres`; point placement lives in `Scenes/world/WorldMap.tscn`. Copying a template should not require controller edits. `encounter_id` is unique per placed point, separate from its reusable config. Member IDs are `group_id/index`; summons/splits have deterministic child IDs.
@@ -99,7 +107,7 @@ Configuration lives in `resources/encounters/*.tres`; point placement lives in `
 - Radii must satisfy `0 < activation < leash < reset`; measured from the point, not from chunk edges.
 - PARTIAL_PERSIST retains dead members and heals surviving returned members; FULL_RESET rebuilds the roster after return/reset; NO_RESET retains survivors' health.
 - Return clears buffs and suppresses damage/AI until enemies are home. Reset requires all surviving members home and the player outside reset_radius for reset_delay.
-- Cleared encounters never respawn within the run. FULL_RESET preserves the per-member XP ledger, preventing repeated XP farming.
+- Cleared encounters never respawn on that floor. FULL_RESET preserves the per-member XP ledger, preventing repeated XP farming. Different floors can reuse encounter IDs and grant their own rewards.
 - Dynamic summons/splits count toward encounter completion but grant no XP. Pending member reservations prevent a parent death from prematurely clearing the camp.
 - Threat level is UI metadata. Actual difficulty comes from roster, health/damage multipliers and terrain, not automatic threat scaling.
 - `EncounterPoint` emits `activated(point)` once per transition to ACTIVE, including returns. It listens for `character_died` and emits `enemy_killed(xp)` and `completed(point)`. WorldManager adds the configured `clear_experience` once when eligible. The first camp grants 3 x 30 + 60 = 150 XP.
@@ -119,6 +127,7 @@ Commands below use `godot` as an alias for that executable:
 godot --editor --path .
 godot --headless --editor --path . --import --quit
 godot --headless --path . --script tests/world_integration.gd
+godot --headless --path . --script tests/run_integration.gd --fixed-fps 60
 godot --headless --path . --script tests/combat.gd --fixed-fps 60
 godot --headless --path . --script tests/character_contract.gd --fixed-fps 60
 godot --headless --path . --script tests/orders.gd --fixed-fps 60
@@ -137,6 +146,8 @@ python "C:/Users/yangbo.ran/.codex/skills/project-context-maintainer/scripts/upd
 ```
 
 Integration tests cover 246 assertions with the full-skill menu start enabled, including both start modes, starting slots and HUD, directional walk frames, skill icon coverage, enemy ring positioning and status changes, world navigation, activation, retreat, reset policies, per-member XP, queued skill choices, the exhausted pool, swapping, cooldowns, paused effects, custom PackedScene, summons/splits, final victory damage totals, death, restart and menu navigation. Exploration checks use accelerated movement and scripted kills to verify the direct and western routes, the F6 reports and independent entry and reward rules. Use live play for pacing and difficulty.
+
+`tests/run_integration.gd` runs 68 checks across both maps, save failure, cancellation, invalid data, exact skill offers, cooldowns, restored split children, XP, restart, solo death and victory. Tests that launch adventures redirect `RunSave.path` to a process-specific test slot before loading the menu. Keep that isolation when adding tests.
 
 The separate combat suite runs 36 checks at 60 ticks per second. It covers strike timing, evasion, interruption, cover, projectile behavior, buff feedback and the F6 fixture. A rendered run writes key frames to ignored `.godot/world-qa/combat/`. Append `-- --record` to also capture every other frame of the five attacks.
 
@@ -169,7 +180,7 @@ The current host blocks some native executables in the default sandbox; Godot, G
 
 ## Known Limitations
 
-- No full cross-launch save, streaming, patrol/ambush event system, automatic threat scaling or procedural world generation.
+- No mid-combat snapshot, save migration, backtracking across floors, streaming, patrol/ambush event system, automatic threat scaling or procedural world generation. Both floors share the current terrain, navigation and spawn layout.
 - The 150 XP threshold, attribute growth and route balance are provisional. Encounter difficulty does not multiply XP.
 - Custom static monsters use enemy_scene; new dynamic reinforcement types still need a factory registration/API extension.
 - Removed runtime modules: DungeonGenerator, Room, Room.tscn, EnemySpawnPlanner, RoomSaveCodec, room minimap/corridor display, room enemy ownership and obsolete key/chest progression. Legacy Obstacle and duplicate DamageNumber were removed; art assets remain. Recover historical behavior through Git, not a parallel legacy runtime.

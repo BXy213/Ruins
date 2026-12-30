@@ -3,6 +3,7 @@ extends SceneTree
 var failed := false
 
 func _initialize() -> void:
+	RunSave.path = "user://visual_%d.save" % OS.get_process_id()
 	_run.call_deferred()
 
 func _run() -> void:
@@ -87,6 +88,7 @@ func _run() -> void:
 	current_scene.get_node("VBoxContainer/StartButton").pressed.emit()
 	await scene_changed
 	await _capture("menu-start")
+	RunSave.clear()
 	current_scene.queue_free()
 	await process_frame
 	quit(1 if failed else 0)

@@ -5,13 +5,17 @@ const StateData = preload("res://scripts/world/WorldState.gd")
 const Constants = preload("res://scripts/core/GameConstants.gd")
 
 signal final_objective_cleared
+signal world_ready
 
 ## 留空时允许自由探索。可替换地图的遭遇开启和奖励规则。
 @export var exploration_rules: ExplorationRules
 
-var enemies_killed := 0
-
 var world_state := StateData.new()
+var enemies_killed: int:
+	get: return world_state.enemies_killed
+	set(value): world_state.enemies_killed = value
+var entry_position := Layout.SPAWN
+var floor_title := "晴风草甸"
 var encounters: Array[EncounterPoint] = []
 var navigation := AStarGrid2D.new()
 var player: Node2D
@@ -46,8 +50,11 @@ func _ready() -> void:
 			camera.limit_top = 0
 			camera.limit_right = int(Layout.MAP_SIZE.x)
 			camera.limit_bottom = int(Layout.MAP_SIZE.y)
-		respawn_player()
+		if not player.commands.navigation.valid_ground(entry_position):
+			entry_position = Layout.SPAWN
+		_place_player(entry_position)
 	initialized = true
+	world_ready.emit()
 
 func _physics_process(delta: float) -> void:
 	if not initialized or not is_instance_valid(player):
@@ -62,10 +69,21 @@ func _physics_process(delta: float) -> void:
 		point.update_encounter(player, elapsed)
 
 func respawn_player() -> void:
+	_place_player(Layout.SPAWN)
+
+func _place_player(destination: Vector2) -> void:
 	if is_instance_valid(player):
-		player.global_position = Layout.SPAWN
+		player.global_position = destination
 		if camera:
 			camera.follow_player()
+
+func is_settled() -> bool:
+	if not initialized:
+		return false
+	for point in encounters:
+		if point.pending_spawns > 0 or point.state not in [EncounterPoint.State.DORMANT, EncounterPoint.State.CLEARED]:
+			return false
+	return true
 
 func build_navigation() -> void:
 	navigation.region = Rect2i(0, 0, int(Layout.MAP_SIZE.x) / Layout.CELL_SIZE, int(Layout.MAP_SIZE.y) / Layout.CELL_SIZE)

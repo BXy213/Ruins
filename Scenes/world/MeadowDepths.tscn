@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/world/WorldMap.tscn" id="1_map"]
+
+[node name="WorldMap" instance=ExtResource("1_map")]
+
+[node name="elite_pass" parent="Encounters" index="4"]
+position = Vector2(3250, 450)
+
+[node name="boss_court" parent="Encounters" index="5"]
+position = Vector2(1900, 420)

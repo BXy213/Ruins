@@ -290,5 +290,5 @@ start_with_all_skills = true
 
 [connection signal="pressed" from="UI/UIManager/PauseButton" to="GameManager" method="pause_game"]
 [connection signal="pressed" from="UI/RunPanel/Center/Panel/Content/Actions/Continue" to="GameManager" method="continue_game"]
-[connection signal="pressed" from="UI/RunPanel/Center/Panel/Content/Actions/Restart" to="GameManager" method="restart_game"]
+[connection signal="pressed" from="UI/RunPanel/Center/Panel/Content/Actions/Restart" to="GameManager" method="request_restart"]
 [connection signal="pressed" from="UI/RunPanel/Center/Panel/Content/Actions/Menu" to="GameManager" method="return_to_main_menu"]

@@ -7,6 +7,21 @@ const PAPER := Color("fff7df")
 const BRASS := Color("bc8844")
 const ICONS := preload("res://art/skill_icons.png")
 
+static func confirm(parent: Node, message: String, action: Callable) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	dialog.title = "边境遗迹"
+	dialog.dialog_text = message
+	dialog.ok_button_text = "确定"
+	dialog.cancel_button_text = "取消"
+	parent.add_child(dialog)
+	dialog.confirmed.connect(action)
+	dialog.visibility_changed.connect(func():
+		if not dialog.visible:
+			dialog.queue_free()
+	)
+	dialog.popup_centered()
+
 static func skill_icon(id: String) -> AtlasTexture:
 	var data := SkillRegistry.get_data(id)
 	if not data:

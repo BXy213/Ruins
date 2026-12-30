@@ -16,7 +16,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map_title.position = Vector2(26, 22)
-	map_title.text = "晴风草甸"
+	map_title.text = world.floor_title
 	map_title.add_theme_font_size_override("font_size", 16)
 	add_child(map_title)
 	title = Label.new()
@@ -41,7 +41,7 @@ func _process(_delta: float) -> void:
 		rect = Rect2(map_position(area.position), area.size / Layout.MAP_SIZE * MAP_RECT.size).intersection(MAP_RECT)
 	if rect != view_rect:
 		view_rect = rect
-		map_title.text = "自由镜头 · 空格跟随" if view_rect.has_area() else "晴风草甸"
+		map_title.text = "自由镜头 · 空格跟随" if view_rect.has_area() else world.floor_title
 		queue_redraw()
 
 func refresh() -> void:

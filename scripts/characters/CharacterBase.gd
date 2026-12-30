@@ -144,10 +144,11 @@ func execute_attack(_target_position: Vector2, _target: Node = null) -> void:
 func attack_cooldown_left() -> float:
 	return 0.0 if attack_ready else _cooldown.time_left
 
-func start_attack_cooldown() -> void:
-	if attack_cooldown > 0:
+func start_attack_cooldown(remaining := -1.0) -> void:
+	var duration := attack_cooldown if remaining < 0 else remaining
+	if duration > 0:
 		attack_ready = false
-		_cooldown.start(attack_cooldown)
+		_cooldown.start(duration)
 
 func can_cast_skill() -> bool:
 	return not is_silenced and not is_stunned and not is_dead

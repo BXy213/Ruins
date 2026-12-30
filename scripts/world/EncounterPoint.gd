@@ -97,6 +97,10 @@ func activate() -> void:
 				var angle := TAU * float(index) / float(group.count)
 				var offset := group.spawn_offset + Vector2.from_angle(angle) * group.spawn_radius
 				_spawn_member(group.enemy_type, id, global_position + offset, group)
+		# A sleeping camp can contain surviving children of a dead splitter.
+		for id in record.reinforcements.keys():
+			var spawn: Dictionary = record.reinforcements[id]
+			_spawn_member(spawn.type, id, spawn.home)
 	for enemy in enemies.values():
 		if is_instance_valid(enemy) and not enemy.is_dead:
 			enemy.process_mode = Node.PROCESS_MODE_INHERIT
@@ -127,6 +131,9 @@ func _spawn_member(type_id: String, member_id: String, desired: Vector2, group: 
 	else:
 		# Summons contribute to the encounter, but are not an infinite XP source.
 		enemy.experience_reward = 0
+		record.reinforcements[member_id] = {"type": type_id, "home": spot}
+	if record.remaining_health.has(member_id):
+		enemy.health = mini(enemy.max_health, record.remaining_health[member_id])
 	enemy.encounter_owner = self
 	enemy.encounter_member_id = member_id
 	enemy.z_index += 1
@@ -144,6 +151,8 @@ func _on_member_died(enemy: CharacterBase) -> void:
 	if not enemies.has(id):
 		return
 	enemies.erase(id)
+	record.reinforcements.erase(id)
+	record.remaining_health.erase(id)
 	record.dead_members[id] = true
 	# Full resets revive members, but their experience is earned only once per run.
 	var xp: int = enemy.experience_reward
@@ -204,6 +213,8 @@ func reset_encounter() -> void:
 			enemy.queue_free()
 		enemies.clear()
 		record.dead_members.clear()
+		record.reinforcements.clear()
+		record.remaining_health.clear()
 		initialized = false
 	else:
 		for enemy in enemies.values():
@@ -211,6 +222,8 @@ func reset_encounter() -> void:
 				continue
 			if config.reset_policy == EncounterConfig.ResetPolicy.PARTIAL_PERSIST:
 				enemy.heal(enemy.max_health)
+			elif config.reset_policy == EncounterConfig.ResetPolicy.NO_RESET:
+				record.remaining_health[enemy.encounter_member_id] = enemy.health
 			enemy.velocity = Vector2.ZERO
 			enemy.encounter_returning = false
 			enemy.modulate = Color.WHITE

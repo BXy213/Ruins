@@ -4,11 +4,11 @@
 
 ## Metadata
 
-- Generated: 2026-12-30 09:18:29 UTC
+- Generated: 2026-12-30 09:44:38 UTC
 - Root: `Godot exp`
 - Detected project types: Godot
 - Git branch: `master`
-- Git commit: `27c9f57`
+- Git commit: `02055ae`
 
 ## Important Files
 
@@ -22,9 +22,9 @@
 - `art/` - 42 files
 - `docs/` - 6 files
 - `resources/` - 56 files
-- `Scenes/` - 10 files
-- `scripts/` - 93 files
-- `tests/` - 12 files
+- `Scenes/` - 11 files
+- `scripts/` - 97 files
+- `tests/` - 13 files
 - `.editorconfig`
 - `.gitattributes`
 - `.gitignore`
@@ -40,10 +40,10 @@
 
 | Extension | Type | Count |
 | --- | --- | ---: |
-| `.gd` | GDScript | 107 |
+| `.gd` | GDScript | 112 |
 | `.tres` | Godot Resource | 56 |
 | `.png` |  | 30 |
-| `.tscn` | Godot Scene | 11 |
+| `.tscn` | Godot Scene | 12 |
 | `.md` | Markdown | 9 |
 | `.wav` |  | 6 |
 | `.svg` |  | 5 |
@@ -68,6 +68,7 @@
 - `Scenes/projectiles/Projectile.tscn` - root `Projectile` (Area2D)
 - `Scenes/SkillIndicator.tscn` - root `SkillIndicator` (Node2D)
 - `Scenes/world/EncounterPoint.tscn` - root `EncounterPoint` (Node2D)
+- `Scenes/world/MeadowDepths.tscn`
 - `Scenes/world/WorldMap.tscn` - root `WorldMap` (Node2D)
 - `Scenes/WorldTestScene.tscn`
 
@@ -110,9 +111,9 @@
 - `scripts/enemies/SplitterEnemy.gd` - class `SplitterEnemy`; extends `EnemyCharacter`; exports `split_count`, `is_mini_split`; funcs `_init`, `on_death`, `get_ai_description`
 - `scripts/factories/EnemyFactory.gd` - class `EnemyFactory`; extends `RefCounted`
 - `scripts/FloatingLabel.gd` - class `FloatingLabel`; extends `Label`; funcs `_ready`, `_process`, `update_screen_position`, `start_animation`
-- `scripts/GameManager.gd` - extends `Node`; exports `start_with_all_skills`, `enable_verbose_logs`, `verbose_log_level`; funcs `_enter_tree`, `_ready`, `_on_player_damage_dealt`, `_show_panel`, `pause_game`, `_switch_controls`, `_update_controls_label`, `_on_player_died`
+- `scripts/GameManager.gd` - extends `Node`; exports `start_with_all_skills`, `enable_verbose_logs`, `verbose_log_level`; funcs `_enter_tree`, `_ready`, `_on_world_ready`, `_process`, `_on_player_damage_dealt`, `_show_panel`, `pause_game`, `_switch_controls`
 - `scripts/HelpMenu.gd` - extends `Control`; funcs `_ready`, `_on_back_button_pressed`
-- `scripts/MainMenu.gd` - extends `Control`; funcs `_ready`, `_on_start_button_pressed`, `_on_help_button_pressed`, `_on_quit_button_pressed`
+- `scripts/MainMenu.gd` - extends `Control`; funcs `_ready`, `_on_start_button_pressed`, `_on_resume_pressed`, `_start`, `_on_help_button_pressed`, `_on_quit_button_pressed`
 - `scripts/player/PlayerCamera.gd` - class `PlayerCamera`; extends `Camera2D`; exports `edge_width`, `edge_speed`; funcs `_ready`, `_notification`, `_stop_gesture`, `follow_player`, `_resume_edges`, `_can_control`, `_input`, `_unhandled_input`
 - `scripts/player/PlayerCharacter.gd` - class `PlayerCharacter`; extends `CharacterBase`; signals `player_leveled_up`; exports `experience`, `level`; funcs `_init`, `_ready`, `_on_control_state`, `_physics_process`, `_draw`, `update_walk_animation`, `update_facing_direction`, `execute_attack`
 - `scripts/player/PlayerCommandController.gd` - class `PlayerCommandController`; extends `RefCounted`; signals `destination_marked`, `notice`; funcs `_init`, `enemy_at`, `stop`, `_cancel_attack`, `move_to`, `steer_to`, `attack`, `_on_skill_committed`
@@ -128,6 +129,10 @@
 - `scripts/projectiles/ProjectileArt.gd` - class `ProjectileArt`; extends `Node2D`; funcs `_process`, `_draw`, `_orb`, `_wave`, `_fire`, `_ice`
 - `scripts/projectiles/ProjectileData.gd` - class `ProjectileData`; extends `Resource`; exports `visual_id`, `speed`, `lifetime`, `distance`, `range_scale`
 - `scripts/projectiles/ProjectileSpawner.gd` - class `ProjectileSpawner`; extends `RefCounted`
+- `scripts/run/PlayerSnapshot.gd` - class `PlayerSnapshot`; extends `RefCounted`
+- `scripts/run/RunSave.gd` - class `RunSave`; extends `RefCounted`
+- `scripts/run/RunSession.gd` - class `RunSession`; extends `RefCounted`; funcs `attach`, `mark_dirty`, `can_save`, `checkpoint`, `enter_next_floor`, `finish`
+- `scripts/run/RunState.gd` - class `RunState`; extends `RefCounted`; funcs `floor_title`, `total_kills`, `complete_floor`, `advance`, `resolve_death`, `to_data`
 - `scripts/skills/active/BlinkSkill.gd` - class `BlinkSkill`; extends `SkillBase`; funcs `resolve_target`, `execute_skill_effect`
 - `scripts/skills/active/ChainLightningSkill.gd` - class `ChainLightningSkill`; extends `SkillBase`; funcs `execute_skill_effect`
 - `scripts/skills/active/DrainLifeSkill.gd` - class `DrainLifeSkill`; extends `SkillBase`; funcs `execute_skill_effect`
@@ -149,11 +154,7 @@
 - `scripts/skills/SkillBase.gd` - class `SkillBase`; extends `RefCounted`; funcs `_init`, `get_cooldown_remaining`, `can_cast`, `resolve_target`, `cast_skill`, `attack_damage`, `launch_projectile`
 - `scripts/skills/SkillCastContext.gd` - class `SkillCastContext`; extends `RefCounted`; funcs `_init`
 - `scripts/skills/SkillData.gd` - class `SkillData`; extends `Resource`; exports `skill_id`, `display_name`, `description`, `icon_index`, `behavior`; funcs `is_auto_cast`
-- `scripts/skills/SkillIndicator.gd` - extends `Node2D`; funcs `_ready`, `show_indicator`, `hide_indicator`, `_process`, `update_preview`, `_highlight`, `_clear_highlight`, `_draw`
-- `scripts/skills/SkillManager.gd` - extends `Node`; signals `skills_changed`; exports `initial_skills`; funcs `_ready`, `roll_choices`, `learn_skill`, `swap_skill`, `get_skill_instance`
-- `scripts/skills/SkillRegistry.gd` - class `SkillRegistry`; extends `RefCounted`
-- `scripts/skills/SkillTargeting.gd` - class `SkillTargeting`; extends `RefCounted`
-- ... 27 more scripts omitted
+- ... 32 more scripts omitted
 
 ## Maintenance Notes
 
