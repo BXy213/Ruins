@@ -1,8 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://Scenes/GameScene.tscn" id="1"]
+[ext_resource type="Script" path="res://tests/ExplorationPlaytest.gd" id="2"]
 
 [node name="WorldTestScene" instance=ExtResource("1")]
+script = ExtResource("2")
 
 [node name="GameManager" parent="." index="6"]
 start_with_all_skills = false

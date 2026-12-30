@@ -13,6 +13,7 @@ const Factory = preload("res://scripts/factories/EnemyFactory.gd")
 		preview_radius = value
 		queue_redraw()
 
+signal activated(point: EncounterPoint)
 signal enemy_killed(experience: int)
 signal completed(point: EncounterPoint)
 
@@ -81,7 +82,9 @@ func update_encounter(player: Node2D, delta: float) -> void:
 					reset_encounter()
 
 func activate() -> void:
-	if not enabled or state == State.CLEARED:
+	if not enabled or state not in [State.DORMANT, State.LEASHING]:
+		return
+	if not world.exploration_rules.allows_entry(self):
 		return
 	_set_state(State.ACTIVE)
 	if not initialized:
@@ -100,6 +103,7 @@ func activate() -> void:
 			enemy.encounter_returning = false
 			enemy.modulate = Color.WHITE
 	outside_time = 0
+	activated.emit(self)
 
 func _spawn_member(type_id: String, member_id: String, desired: Vector2, group: EncounterSpawnGroup = null) -> void:
 	var candidate: Node = group.enemy_scene.instantiate() if group != null and group.enemy_scene != null else Factory.create_enemy(type_id)
@@ -143,7 +147,7 @@ func _on_member_died(enemy: CharacterBase) -> void:
 	record.dead_members[id] = true
 	# Full resets revive members, but their experience is earned only once per run.
 	var xp: int = enemy.experience_reward
-	if xp > 0 and not record.rewarded_members.has(id):
+	if xp > 0 and not record.rewarded_members.has(id) and world.exploration_rules.allows_rewards(self):
 		record.rewarded_members[id] = true
 		enemy_killed.emit(xp)
 	else:

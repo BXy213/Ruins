@@ -4,11 +4,11 @@
 
 ## Metadata
 
-- Generated: 2026-12-29 05:11:27 UTC
+- Generated: 2026-12-30 09:18:29 UTC
 - Root: `Godot exp`
 - Detected project types: Godot
 - Git branch: `master`
-- Git commit: `8da16b4`
+- Git commit: `27c9f57`
 
 ## Important Files
 
@@ -20,11 +20,11 @@
 
 - `.codex/` - 3 files
 - `art/` - 42 files
-- `docs/` - 5 files
+- `docs/` - 6 files
 - `resources/` - 56 files
 - `Scenes/` - 10 files
-- `scripts/` - 92 files
-- `tests/` - 11 files
+- `scripts/` - 93 files
+- `tests/` - 12 files
 - `.editorconfig`
 - `.gitattributes`
 - `.gitignore`
@@ -40,11 +40,11 @@
 
 | Extension | Type | Count |
 | --- | --- | ---: |
-| `.gd` | GDScript | 105 |
+| `.gd` | GDScript | 107 |
 | `.tres` | Godot Resource | 56 |
 | `.png` |  | 30 |
 | `.tscn` | Godot Scene | 11 |
-| `.md` | Markdown | 8 |
+| `.md` | Markdown | 9 |
 | `.wav` |  | 6 |
 | `.svg` |  | 5 |
 | `[no extension]` |  | 3 |
@@ -153,7 +153,7 @@
 - `scripts/skills/SkillManager.gd` - extends `Node`; signals `skills_changed`; exports `initial_skills`; funcs `_ready`, `roll_choices`, `learn_skill`, `swap_skill`, `get_skill_instance`
 - `scripts/skills/SkillRegistry.gd` - class `SkillRegistry`; extends `RefCounted`
 - `scripts/skills/SkillTargeting.gd` - class `SkillTargeting`; extends `RefCounted`
-- ... 25 more scripts omitted
+- ... 27 more scripts omitted
 
 ## Maintenance Notes
 

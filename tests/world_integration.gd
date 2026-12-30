@@ -7,6 +7,14 @@ var player: Node2D
 var game: Node
 var skills: Node
 
+# Test-only policy to prove the two decisions are independent of map geometry.
+class TestExplorationRules extends ExplorationRules:
+	func allows_entry(point: EncounterPoint) -> bool:
+		return not point.config.is_final_objective
+
+	func allows_rewards(_point: EncounterPoint) -> bool:
+		return false
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -69,6 +77,9 @@ func _run() -> void:
 	var camp: EncounterPoint = world.encounters[0]
 	camp.update_encounter(player, 0.1)
 	check(camp.enemies.is_empty(), "distant camp remains dormant")
+	player.global_position = camp.global_position + Vector2.RIGHT * (camp.config.activation_radius + 100)
+	camp.update_encounter(player, 0.1)
+	check(camp.record.discovered and scene.visited.is_empty(), "scouting does not count as visiting")
 	player.global_position = camp.global_position + Vector2(400, 0)
 	camp.update_encounter(player, 0.1)
 	await frames()
@@ -109,6 +120,7 @@ func _run() -> void:
 	player.global_position = camp.global_position + Vector2(400, 0)
 	camp.update_encounter(player, 0.1)
 	check(camp.enemies.size() == 2, "partial reset keeps dead members dead")
+	check(scene.visited.size() == 1 and scene.clear_route.is_empty(), "returning to a camp counts one visit and no clear")
 	check(survivor.is_targetable(), "reactivated enemies can be targeted")
 	check(not survivor.foot_ring.muted and survivor.foot_ring.marks.is_empty(), "reactivated ring returns to normal")
 	for enemy in camp.enemies.values().duplicate():
@@ -119,6 +131,7 @@ func _run() -> void:
 	camp.activate()
 	camp._check_completion()
 	check(camp.enemies.is_empty() and player.experience == 0, "cleared camp never pays twice")
+	check(scene.clear_route.size() == 1 and scene.optional_count == 5, "clear route counts each optional camp once")
 	await _test_level_choices()
 	await _test_custom_point()
 	await _test_navigation_and_blink()
@@ -128,6 +141,7 @@ func _run() -> void:
 	await _test_death_and_restart(scene)
 	await _test_boss()
 	await _test_exhausted_library()
+	await _test_exploration()
 	await _test_menu()
 	print("WORLD_TEST_RESULT checks=%d failures=%d" % [checks, failures])
 	current_scene.queue_free()
@@ -217,6 +231,9 @@ func _test_level_choices() -> void:
 	ui._toggle_skill_swap()
 	game.pause_game()
 	check(paused and game.actions.is_visible_in_tree(), "manual pause shows actions")
+	var elapsed: float = current_scene.elapsed
+	await frames()
+	check(current_scene.elapsed == elapsed, "paused time stays out of the exploration report")
 	game.actions.get_node("Continue").pressed.emit()
 	check(not paused and not game.panel.visible, "manual pause resumes")
 
@@ -347,11 +364,13 @@ func _test_custom_point() -> void:
 
 func _test_boss() -> void:
 	var point: EncounterPoint = world.encounters[5]
-	player.global_position = point.global_position + Vector2(-400, 0)
-	point.update_encounter(player, 0.1)
+	await _approach(point)
+	world.set_physics_process(false)
+	player.set_physics_process(false)
 	await frames()
 	var boss: EnemyCharacter = point.enemies.get("boss/0")
 	check(boss != null, "final encounter spawns its boss")
+	check(current_scene.clear_route.is_empty() and current_scene.first_boss_report.contains("清理 0/5"), "direct boss entry needs no optional clears")
 	if boss == null:
 		return
 	boss.set_process(false)
@@ -424,9 +443,8 @@ func _test_death_and_restart(scene: Node) -> void:
 	world = current_scene.get_node("WorldManager")
 	player = current_scene.get_node("Player")
 	skills = player.get_node("SkillManager")
-	world.set_physics_process(false)
-	player.set_physics_process(false)
 	check(world.encounters[0].record.dead_members.is_empty(), "restart creates fresh run state")
+	check(current_scene.visited.is_empty() and current_scene.first_boss_report.is_empty(), "restart clears exploration history")
 	check(player.level == 1 and player.experience == 0 and skills.owned_skills.is_empty(), "restart clears growth")
 
 func _test_exhausted_library() -> void:
@@ -463,6 +481,63 @@ func _test_exhausted_library() -> void:
 	await frames(12)
 	check(not is_instance_valid(effect), "skill effects expire after resuming")
 	check(spell.get_cooldown_remaining() < remaining, "play resumes cooldowns")
+
+# Use live pathfinding and encounter ticks, speeding up travel only.
+func _approach(point: EncounterPoint) -> void:
+	player.base_speed = 1000.0
+	player.commands.move_to(point.global_position)
+	for tick in range(360):
+		if point.state == EncounterPoint.State.ACTIVE:
+			break
+		await physics_frame
+	player.commands.stop()
+	check(point.state == EncounterPoint.State.ACTIVE, "walk to " + str(point.encounter_id))
+
+func _test_exploration() -> void:
+	game.restart_game()
+	await frames(8)
+	game = current_scene.get_node("GameManager")
+	player = current_scene.get_node("Player")
+	skills = player.get_node("SkillManager")
+	world = current_scene.get_node("WorldManager")
+	var points := world.get_node("WorldMap/Encounters")
+	for id in ["west_ruins", "elite_pass"]:
+		var camp: EncounterPoint = points.get_node(id)
+		await _approach(camp)
+		for wave in range(2):
+			for enemy in camp.enemies.values().duplicate():
+				enemy.take_damage(100000, player)
+			await frames()
+			for choice in range(game.pending_choices):
+				_choose_first()
+		check(camp.record.cleared, "free western route clears " + id)
+	check(player.level == 5 and player.experience == 90 and skills.owned_skills.size() == 4, "western route grants 690 XP and four skills")
+	var boss: EncounterPoint = points.get_node("boss_court")
+	await _approach(boss)
+	world.set_physics_process(false)
+	var first: String = current_scene.first_boss_report
+	check(first.contains("到访 2/5（40%）") and first.contains("清理 2/5（40%）") and first.contains("西侧废墟 → 精英高地"), "first boss report excludes the boss and preserves route order")
+	var fourth: SkillBase = skills.active_skills[3]
+	check(first.contains("本级经验 90") and fourth != null and first.contains(fourth.skill_name), "boss report includes current progress and equipped skills")
+	boss.begin_return()
+	for member in boss.enemies.values():
+		member.global_position = member.home_position
+	world.exploration_rules = TestExplorationRules.new()
+	boss.update_encounter(player, 0.1)
+	check(boss.state == EncounterPoint.State.LEASHING, "entry policy applies to returning encounters")
+	var camp: EncounterPoint = points.get_node("south_camp")
+	player.global_position = camp.global_position + Vector2.RIGHT * 300
+	camp.update_encounter(player, 0.1)
+	check(camp.state == EncounterPoint.State.ACTIVE, "reward restriction still permits entry")
+	var xp: int = player.experience
+	var level: int = player.level
+	for enemy in camp.enemies.values().duplicate():
+		enemy.take_damage(100000, player)
+	check(camp.record.cleared and player.experience == xp and player.level == level, "reward policy applies to kills and completion")
+	world.exploration_rules = ExplorationRules.new()
+	player.global_position = boss.global_position + Vector2.DOWN * 300
+	boss.update_encounter(player, 0.1)
+	check(boss.state == EncounterPoint.State.ACTIVE and current_scene.first_boss_report == first, "re-entry keeps original boss snapshot")
 
 func _test_menu() -> void:
 	game.pause_game()

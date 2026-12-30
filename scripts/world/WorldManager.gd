@@ -6,6 +6,9 @@ const Constants = preload("res://scripts/core/GameConstants.gd")
 
 signal final_objective_cleared
 
+## 留空时允许自由探索。可替换地图的遭遇开启和奖励规则。
+@export var exploration_rules: ExplorationRules
+
 var enemies_killed := 0
 
 var world_state := StateData.new()
@@ -17,6 +20,8 @@ var initialized := false
 var update_elapsed := 0.0
 
 func _ready() -> void:
+	if not exploration_rules:
+		exploration_rules = ExplorationRules.new()
 	build_navigation()
 	var ids: Dictionary = {}
 	for node in $WorldMap/Encounters.get_children():
@@ -165,6 +170,7 @@ func _on_enemy_killed(experience: int) -> void:
 	player.gain_experience(experience)
 
 func _on_completed(point: EncounterPoint) -> void:
-	player.gain_experience(point.config.clear_experience)
+	if exploration_rules.allows_rewards(point):
+		player.gain_experience(point.config.clear_experience)
 	if point.config.is_final_objective:
 		final_objective_cleared.emit()

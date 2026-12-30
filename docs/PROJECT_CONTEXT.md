@@ -16,7 +16,8 @@ Direction: an open-map roguelike with MOBA-style combat, free route choice and X
 - The main menu uses a transparent stone wordmark in `VBoxContainer/Title` (TextureRect). Its default texture is `art/ruins_title_en.png` (Ruins). Assign `art/ruins_title_zh.png` (边境遗迹) to the same Texture property for the Chinese variant. Both images use a 3:1 aspect ratio.
 - F5 starts via the menu. In `Scenes/GameScene.tscn`, select GameManager and toggle **Start With All Skills** (`start_with_all_skills`). It is enabled for testing. Save and start a new run to apply changes. This scene setting also applies to exported builds. Disable it for the normal progression start.
 - When enabled, GameManager supplies the full registry to SkillManager before the HUD initializes. All 18 skills are learned at level 1 at the safe camp. The first four registry entries (fireball, ice spike, heal, meteor) fill the slots. Use B to swap. Level-ups still grant stats and refills, with no choices when all skills are known.
-- `Scenes/WorldTestScene.tscn` overrides the setting to false for F6 progression tests. `Scenes/CombatTestScene.tscn` forces it on via `tests/CombatPlaytest.gd`. Only this practice scene supports F1–F4 jumps to the crossroads, west ruins, elite pass and boss court. Respawn returns to the selected encounter there.
+- `Scenes/WorldTestScene.tscn` disables the full-skill start for F6 progression tests. Its `tests/ExplorationPlaytest.gd` prints `[自由探索]` to Godot Output on the first final encounter activation, each death and victory. It records unpaused time, level and current XP, HP/MP, equipped skills, distinct activated camps and clear order. Both counts exclude final objectives. Scouting alone does not count as a visit. Returning to the boss preserves the first report. Restart clears the history.
+- `Scenes/CombatTestScene.tscn` forces all skills on via `tests/CombatPlaytest.gd`. Only this practice scene supports F1–F4 jumps to the crossroads, west ruins, elite pass and boss court. Respawn returns to the selected encounter there.
 - GameScene composes Player, WorldManager/WorldMap, CombatFeedback, CombatEffects, SkillIndicator, UI/UIManager and GameManager.
 - WorldMap builds authored terrain in the editor and at runtime. WorldManager builds AStarGrid2D navigation, registers placed encounters, assigns the safe spawn and whole-map camera bounds.
 - WorldManager ticks encounter activation/discovery at 10 Hz. Enemy movement is still physics-driven.
@@ -29,6 +30,7 @@ Direction: an open-map roguelike with MOBA-style combat, free route choice and X
 - `WorldMap.gd` builds nine terrain chunks, StaticBody2D world obstacles and the editor preview. It rasterizes a shared distance field from roads, spawn and placed encounter centers at load time. The `art/environment/meadow.gdshader` canvas shader blends grass and dirt in world coordinates across chunk seams.
 - `MeadowScenery.gd` draws the forest perimeter, limestone terraces, flowers, tents and flags from the prop atlas using a local fixed seed. These decorations have no collision. Only layout obstacles block movement. Reload the scene to rebuild scenery after repositioning encounter points.
 - `WorldManager.gd`: world orchestration, 64-unit AStarGrid2D with obstacle clearance, reachable spawn positions, safe blink landing positions, camera bounds, kill counts, kill/clear XP, final objective signal and UI queries.
+- `ExplorationRules.gd` is the optional `WorldManager.exploration_rules` Resource. Leaving it empty enables free exploration. Players may backtrack or enter the court with zero camp clears. There is no action cost or time limit. `allows_entry(point)` gates activation and reactivation. `allows_rewards(point)` independently gates kill and clear XP. Movement, scouting and victory remain independent of rewards. Keep these repeated queries free of side effects and store per-run decisions in WorldState.
 - `EncounterConfig.gd`: reusable Resource for name, threat, roster, activation/leash/reset radii, reset policy, clear XP and final objective flag.
 - `EncounterSpawnGroup.gd`: typed Resource for group ID, factory type or custom PackedScene, count, offsets, spread and health/damage multipliers.
 - `EncounterPoint.gd`: unique placed identity and DORMANT/ACTIVE/LEASHING/RESETTING/CLEARED state machine; owns enemy membership and pending summons.
@@ -100,7 +102,7 @@ Configuration lives in `resources/encounters/*.tres`; point placement lives in `
 - Cleared encounters never respawn within the run. FULL_RESET preserves the per-member XP ledger, preventing repeated XP farming.
 - Dynamic summons/splits count toward encounter completion but grant no XP. Pending member reservations prevent a parent death from prematurely clearing the camp.
 - Threat level is UI metadata. Actual difficulty comes from roster, health/damage multipliers and terrain, not automatic threat scaling.
-- `EncounterPoint` listens for `character_died` and emits `enemy_killed(xp)` and `completed(point)`. WorldManager adds the configured `clear_experience` once. The first camp grants 3 x 30 + 60 = 150 XP.
+- `EncounterPoint` emits `activated(point)` once per transition to ACTIVE, including returns. It listens for `character_died` and emits `enemy_killed(xp)` and `completed(point)`. WorldManager adds the configured `clear_experience` once when eligible. The first camp grants 3 x 30 + 60 = 150 XP.
 - Every 150 XP gives +20 max HP, +15 max MP, a refill and one skill choice. Overflow carries. Multiple level-ups queue choices; an exhausted skill pool grants only stats. Selecting a skill resumes play after the last choice. Cooldowns, projectiles and delayed effects pause during selection.
 - WorldMap/WorldManager currently assume world origin zero and unscaled placement. Encounter points support translation only.
 - All nine chunks remain resident; distant unvisited encounters have no enemy instances, returned encounters sleep. Profile before adding streaming.
@@ -134,7 +136,7 @@ godot --path . --script tests/world_visual.gd --rendering-method gl_compatibilit
 python "C:/Users/yangbo.ran/.codex/skills/project-context-maintainer/scripts/update_project_snapshot.py" --project .
 ```
 
-Integration tests cover 215 assertions with the full-skill menu start enabled, including both start modes, starting slots and HUD, directional walk frames, skill icon coverage, enemy ring positioning and status changes, world navigation, activation, retreat, reset policies, per-member XP, queued skill choices, the exhausted pool, swapping, cooldowns, paused effects, custom PackedScene, summons/splits, final victory damage totals, death, restart and menu navigation.
+Integration tests cover 246 assertions with the full-skill menu start enabled, including both start modes, starting slots and HUD, directional walk frames, skill icon coverage, enemy ring positioning and status changes, world navigation, activation, retreat, reset policies, per-member XP, queued skill choices, the exhausted pool, swapping, cooldowns, paused effects, custom PackedScene, summons/splits, final victory damage totals, death, restart and menu navigation. Exploration checks use accelerated movement and scripted kills to verify the direct and western routes, the F6 reports and independent entry and reward rules. Use live play for pacing and difficulty.
 
 The separate combat suite runs 36 checks at 60 ticks per second. It covers strike timing, evasion, interruption, cover, projectile behavior, buff feedback and the F6 fixture. A rendered run writes key frames to ignored `.godot/world-qa/combat/`. Append `-- --record` to also capture every other frame of the five attacks.
 
@@ -156,7 +158,7 @@ The current host blocks some native executables in the default sandbox; Godot, G
 
 ## Documentation And Change Guidelines
 
-- Optional local references: `docs/ROADMAP.md` contains provisional priorities and playtest questions. `docs/ENCOUNTER_AUTHORING.md` covers Inspector workflows, camp XP, resource sharing and custom enemies. These files may be absent in a fresh clone.
+- Optional local references include `docs/GAME_DESIGN.md` for design goals, alternatives and open decisions, `docs/ROADMAP.md` for proposed priorities and playtests, and `docs/ENCOUNTER_AUTHORING.md` for Inspector workflows, camp XP, resource sharing and custom enemies. These files may be absent in a fresh clone.
 - Keep stable behavior and verification commands here. Do not treat tentative design ideas as implemented features.
 - `docs/PROJECT_SNAPSHOT.md`: generated inventory, never edit by hand.
 - AGENTS.md opts this repository into project-context-maintainer. Read AGENTS, maintenance config, this file and the snapshot before architecture-sensitive work.
